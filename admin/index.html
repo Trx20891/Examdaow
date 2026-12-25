@@ -1,962 +1,322 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#1E3A8A">
-<title>ExamDaow Admin</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
-<style>
-:root{--bg:#F3F4F6;--card:#fff;--ink:#111827;--mute:#6B7280;--line:#E5E7EB;--pri:#1E3A8A;--pri-ink:#fff;--ok:#0F8A5F;--ok-bg:#E3F6EE;--bad:#C0301C;--bad-bg:#FDECE8;--warn:#8A5A00;--warn-bg:#FFF4D6;--r:14px;--f:'DM Sans','Hind Siliguri',system-ui,sans-serif;color-scheme:light}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f);-webkit-text-size-adjust:100%}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-a{color:var(--pri)}
-h1,h2,h3{margin:0;line-height:1.25}
-:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-/* login */
-.login{min-height:100dvh;display:grid;place-items:center;padding:20px}
-.lcard{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px;box-shadow:0 12px 40px rgba(17,24,39,.08)}
-.lmark{width:46px;height:46px;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px;margin-bottom:14px}
-.lcard h1{font-size:22px}
-.lcard p{color:var(--mute);margin:6px 0 18px;font-size:14px}
-/* app shell */
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:58px;padding:0 14px;background:var(--card);border-bottom:1px solid var(--line)}
-.topbar .tname{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0;flex:1}
-.topbar .tname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dot{width:28px;height:28px;border-radius:8px;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
-.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
-.shell{display:grid;min-height:calc(100dvh - 58px)}
-@media(min-width:900px){.shell{grid-template-columns:224px minmax(0,1fr)}}
-.nav{display:flex;gap:4px;overflow-x:auto;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-@media(min-width:900px){.nav{flex-direction:column;border-bottom:0;border-right:1px solid var(--line);padding:12px 10px;position:sticky;top:58px;height:calc(100dvh - 58px);overflow:auto}}
-.nav button{display:flex;align-items:center;gap:9px;border:0;background:none;border-radius:10px;padding:9px 12px;font-weight:500;color:var(--mute);white-space:nowrap;text-align:left;font-size:14px}
-.nav button svg{width:18px;height:18px;flex:none}
-.nav button:hover{background:var(--bg);color:var(--ink)}
-.nav button.on{background:#E8EDF9;color:var(--pri);font-weight:700}
-.nav .sep{display:none}
-@media(min-width:900px){.nav .sep{display:block;height:1px;background:var(--line);margin:8px 4px}}
-.main{padding:18px 14px 80px;max-width:1100px;width:100%}
-@media(min-width:900px){.main{padding:24px 28px 80px}}
-.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.ph h1{font-size:22px}
-.ph p{margin:3px 0 0;color:var(--mute);font-size:14px}
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;min-height:38px}
-.btn:hover{background:var(--bg)}
-.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
-.btn.pri:hover{filter:brightness(1.07)}
-.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.btn.bad{background:#fff;border-color:#F1C3BC;color:var(--bad)}
-.btn.bad.arm,.btn.bad.solid{background:var(--bad);border-color:var(--bad);color:#fff}
-.btn.sm{padding:5px 10px;min-height:32px;font-size:13px;border-radius:8px}
-.btn.ic{padding:0;width:32px;min-height:32px}
-.btn.ghost{border-color:transparent;background:none;color:var(--mute)}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-/* cards & forms */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
-.card h2{font-size:16.5px;margin-bottom:4px}
-.card .sub{color:var(--mute);font-size:13.5px;margin:0 0 14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.stat b{display:block;font-size:26px;line-height:1.15}
-.stat span{color:var(--mute);font-size:13px}
-.fld{margin-bottom:12px}
-.fld label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13.5px;margin-bottom:4px}
-.fld .hint{color:var(--mute);font-size:12.5px;margin-top:4px;line-height:1.45}
-.in{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;min-height:40px}
-.in:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px rgba(30,58,138,.12)}
-textarea.in{min-height:80px;resize:vertical;line-height:1.5}
-.in.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
-.two{display:grid;gap:12px}
-@media(min-width:600px){.two{grid-template-columns:1fr 1fr}}
-.three{display:grid;gap:12px}
-@media(min-width:600px){.three{grid-template-columns:repeat(3,1fr)}}
-.chk{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:500;font-size:14px;min-height:36px}
-.chk input{width:18px;height:18px;accent-color:var(--pri);flex:none}
-.note{border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0;background:var(--warn-bg);color:var(--warn)}
-.note.ok{background:var(--ok-bg);color:var(--ok)}
-.note.bad{background:var(--bad-bg);color:var(--bad)}
-.note.info{background:#EEF2FF;color:#1E3A8A}
-.tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--bg);color:var(--mute);white-space:nowrap}
-.tag.ok{background:var(--ok-bg);color:var(--ok)}
-.tag.bad{background:var(--bad-bg);color:var(--bad)}
-.tag.warn{background:var(--warn-bg);color:var(--warn)}
-.tag.pri{background:#E8EDF9;color:var(--pri)}
-/* list rows & toolbar */
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-.tools .in{width:auto;flex:1 1 200px}
-.tools select.in{flex:0 0 auto;min-width:130px}
-.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
-.tbl th{text-align:left;padding:10px 10px;border-bottom:1.5px solid var(--line);color:var(--mute);font-weight:600;white-space:nowrap;font-size:12.5px}
-.tbl td{padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-.tbl tr:last-child td{border-bottom:0}
-.tbl-wrap{overflow-x:auto}
-.acts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-.item-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;flex-wrap:wrap}
-.item-row.off{opacity:.58}
-.empty{text-align:center;color:var(--mute);padding:34px 12px;border:1px dashed var(--line);border-radius:12px}
-.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:13.5px;color:var(--mute)}
-/* checklist */
-.check{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
-.check:last-child{border:0}
-.check b{display:flex;align-items:center;gap:9px;font-weight:600}
-.check .ck{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--bg);color:var(--mute);flex:none}
-.check.done .ck{background:var(--ok-bg);color:var(--ok)}
-/* drawer */
-.ov{position:fixed;inset:0;z-index:50;background:rgba(17,24,39,.45);display:flex;justify-content:flex-end}
-.drw{width:100%;max-width:580px;background:#fff;height:100%;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(17,24,39,.2)}
-.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.dh h2{font-size:18px}
-.db{flex:1;overflow:auto;padding:18px}
-.df{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:#fff;flex-wrap:wrap;justify-content:flex-end}
-.color-in{display:flex;gap:8px;align-items:center}
-.color-in input[type=color]{width:46px;height:40px;padding:2px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
-.sw{width:46px;height:26px;border-radius:999px;border:0;background:#D1D5DB;position:relative;flex:none;transition:.15s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
-.sw[aria-checked="true"]{background:var(--ok)}
-.sw[aria-checked="true"]::after{left:23px}
-.row-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.row-sw:last-child{border:0}
-.opt-ed{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.opt-ed input[type=radio]{width:18px;height:18px;accent-color:var(--ok);flex:none}
-.steps{margin:0;padding-left:20px;font-size:14px;line-height:1.7}
-.steps code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:12.5px}
-/* toast */
-#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;z-index:90;font-weight:500;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(17,24,39,.25)}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examdaow - Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 16px; }
+    header {
+      background: #0f172a; color: #fff; padding: 14px 20px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer;
+      font-weight: 600; font-size: 0.85rem; transition: 0.2s;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #475569; color: #fff; }
+    .card {
+      background: #fff; padding: 18px; border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; overflow-x: auto;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+    }
+    h2 { font-size: 1.12rem; color: #1e293b; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 0.88rem; vertical-align: middle; }
+    th { background: #f8fafc; color: #334155; }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 0.78rem; font-weight: 600; display: inline-block; }
+    .pending { background: #fef3c7; color: #92400e; }
+    .approved { background: #dcfce7; color: #166534; }
+    .blocked { background: #fee2e2; color: #991b1b; }
+    .hidden { display: none !important; }
+    #loginBox { max-width: 380px; margin: 60px auto; }
+    input { width: 100%; padding: 10px; margin: 6px 0 12px 0; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+    .msg { font-size: 0.85rem; margin-top: 8px; }
+    .msg.error { color: #dc2626; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .stat-box {
+      background: #fff; padding: 14px 16px; border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-left: 4px solid #2563eb;
+    }
+    .stat-box span { font-size: 0.82rem; color: #64748b; }
+    .stat-box strong { display: block; font-size: 1.4rem; color: #0f172a; margin-top: 4px; }
+  </style>
 </head>
 <body>
-<div id="root"></div>
-<div id="drw"></div>
-<div id="toast" hidden></div>
-<script>
-(()=>{'use strict';
-const $=(s,r=document)=>r.querySelector(s);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=(p='id')=>p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6);
-const deep=o=>JSON.parse(JSON.stringify(o));
-const validFb=c=>!!(c&&c.apiKey&&c.authDomain&&c.projectId&&c.appId);
-const FB_URL='https://www.gstatic.com/firebasejs/10.12.2/';
-const KEY='ed_admin_gh';
-const SUBJECTS=['বাংলা','ইংরেজি','সাধারণ জ্ঞান'];
-const EX_SUBJECTS=['সকল বিষয়',...SUBJECTS];
-const BATCHES=['স্পেশাল ফুল মডেল টেস্ট','বাংলা সেক্টর','ইংরেজি সেক্টর','সাধারণ জ্ঞান সেক্টর'];
-const genStudentId=()=>{const y=String(new Date().getFullYear()).slice(-2);return 'ED'+y+'-'+String(Math.floor(10000+Math.random()*90000))};
-const fmtDate=ms=>ms?new Date(ms).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
 
-const IC={
-  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
-  q:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/></svg>',
-  ex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
-  usr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M17 11h6M20 8v6"/></svg>',
-  res:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>',
-  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-  cog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
-  help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>',
-  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'
-};
+  <!-- Admin Login -->
+  <div id="loginBox" class="card">
+    <h2 style="margin-bottom: 10px;">Admin Login (Examdaow)</h2>
+    <input type="email" id="adminEmail" placeholder="Admin Email" required />
+    <input type="password" id="adminPass" placeholder="Password" required />
+    <button id="loginBtn" class="btn btn-primary" style="width:100%; padding:10px;">লগইন করুন</button>
+    <p id="loginErr" class="msg error"></p>
+  </div>
 
-const S={
-  gh:null, // {owner,repo,branch,token}
-  site:null, // {config,exams,questions}
-  savedSnap:'',dirty:false,saving:false,page:'dash',
-  loginErr:'',loginBusy:false,
-  qSearch:'',qSub:'',qYear:'',qPage:0,
-  armKey:'',
-  // Firebase state
-  fb:null,fbUser:null,fbBusy:false,fbErr:'',fbMsg:'',
-  students:[],stuLoaded:false,stuSearch:'',stuFilter:'all',
-  results:[],resLoaded:false,resExam:'',resSearch:'',resSort:'new',
-  drawer:null // {kind,data}
-};
+  <!-- Admin Dashboard -->
+  <div id="adminPanel" class="hidden">
+    <header>
+      <div><strong>Examdaow</strong> — Admin Control Panel</div>
+      <div class="header-actions">
+        <span id="adminInfo" style="font-size: 0.82rem; color: #cbd5e1;"></span>
+        <button id="refreshBtn" class="btn btn-secondary">রিফ্রেশ</button>
+        <button id="logoutBtn" class="btn btn-danger">লগআউট</button>
+      </div>
+    </header>
 
-let toastT;
-function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3000)}
-function markDirty(){
-  const now=JSON.stringify(S.site);
-  S.dirty=(now!==S.savedSnap);
-  updateTopbar();
-}
-function updateTopbar(){
-  const p=$('#dpill'),sv=$('#bsave'),dc=$('#bdisc');
-  if(p)p.hidden=!S.dirty;
-  if(sv){sv.disabled=!S.dirty||S.saving;sv.textContent=S.saving?'Saving…':'Save changes'}
-  if(dc)dc.disabled=!S.dirty||S.saving;
-}
-window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
+    <!-- Summary Stats -->
+    <div class="stats">
+      <div class="stat-box">
+        <span>মোট শিক্ষার্থী</span>
+        <strong id="totalUsers">0</strong>
+      </div>
+      <div class="stat-box" style="border-left-color: #f59e0b;">
+        <span>পেন্ডিং অর্ডার</span>
+        <strong id="pendingOrders">0</strong>
+      </div>
+      <div class="stat-box" style="border-left-color: #16a34a;">
+        <span>অ্যাপ্রুভড অর্ডার</span>
+        <strong id="approvedOrders">0</strong>
+      </div>
+    </div>
 
-/* ---------- GitHub API ---------- */
-const b64ToUtf8=s=>{const b=atob(s.replace(/\s/g,'')),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new TextDecoder().decode(a)};
-async function ghReq(path,opt={}){
-  const url=`https://api.github.com/repos/${encodeURIComponent(S.gh.owner)}/${encodeURIComponent(S.gh.repo)}${path}`;
-  const r=await fetch(url,Object.assign({headers:{Authorization:'Bearer '+S.gh.token,Accept:'application/vnd.github+json','Content-Type':'application/json'}},opt));
-  if(!r.ok){
-    let msg='GitHub error '+r.status;
-    try{const j=await r.json();if(j.message)msg=j.message}catch(_){}
-    if(r.status===401)msg='Invalid GitHub token (401).';
-    if(r.status===403)msg='Token missing Contents Read & Write permission (403).';
-    if(r.status===404)msg='Repository or file not found (404). Check owner/repo/branch.';
-    const er=new Error(msg);er.status=r.status;throw er;
-  }
-  return r.json();
-}
-async function readGhJson(file,fallback){
-  try{
-    const j=await ghReq(`/contents/${file}?ref=${encodeURIComponent(S.gh.branch)}&t=${Date.now()}`);
-    if(j.content)return JSON.parse(b64ToUtf8(j.content));
-    if(j.sha){const bl=await ghReq(`/git/blobs/${j.sha}`);return JSON.parse(b64ToUtf8(bl.content))}
-    return fallback;
-  }catch(e){if(e.status===404)return fallback;throw e}
-}
-async function connectGitHub(gh,remember){
-  S.gh=gh;S.loginBusy=true;S.loginErr='';render();
-  try{
-    const [config,exams,questions]=await Promise.all([
-      readGhJson('data/config.json',{}),
-      readGhJson('data/exams.json',[]),
-      readGhJson('data/questions.json',[])
-    ]);
-    S.site={
-      config:Object.assign({siteName:'examdaow.site',brandColor:'#1E3A8A',liquidGlass:true,bottomNav:true,marquee:[],perks:[],policies:[],notices:[],tabSwitchLimit:3,firebase:{apiKey:'',authDomain:'',projectId:'',storageBucket:'',messagingSenderId:'',appId:''}},config||{}),
-      exams:Array.isArray(exams)?exams:[],
-      questions:Array.isArray(questions)?questions:[]
+    <!-- Purchases & Payments Table -->
+    <div class="card">
+      <div class="card-header">
+        <h2>কোর্স ও পেমেন্ট তালিকা (কে কী কিনেছে ও কিসের মাধ্যমে)</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>শিক্ষার্থী ও ID</th>
+            <th>কোর্স / প্যাকেজ</th>
+            <th>পেমেন্ট মাধ্যম ও নাম্বার</th>
+            <th>TrxID ও টাকা</th>
+            <th>স্ট্যাটাস</th>
+            <th>অ্যাকশন</th>
+          </tr>
+        </thead>
+        <tbody id="purchasesBody">
+          <tr><td colspan="6">লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Students List Table -->
+    <div class="card">
+      <div class="card-header">
+        <h2>সকল রেজিস্টার্ড শিক্ষার্থী (Student Accounts)</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>নাম</th>
+            <th>ইমেইল</th>
+            <th>Student ID (UID)</th>
+            <th>অবস্থা</th>
+            <th>অ্যাকশন</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody">
+          <tr><td colspan="5">লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      doc,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6ZYcBuh7BJmgcZMKtpSGiT-oi3XhH4F8",
+      authDomain: "examdaow.firebaseapp.com",
+      projectId: "examdaow",
+      storageBucket: "examdaow.firebasestorage.app",
+      messagingSenderId: "886881506071",
+      appId: "1:886881506071:web:28287ad95a4c25b58c9d52",
+      measurementId: "G-KJ8WWPL72P"
     };
-    S.savedSnap=JSON.stringify(S.site);S.dirty=false;
-    if(remember)localStorage.setItem(KEY,JSON.stringify(gh));else localStorage.removeItem(KEY);
-    if(validFb(S.site.config.firebase))initFirebase().catch(()=>{});
-    toast('Connected & loaded '+S.site.questions.length+' questions');
-  }catch(e){
-    S.gh=null;S.loginErr=e.message;
-  }
-  S.loginBusy=false;render();
-}
-async function saveAllAtomic(){
-  if(!S.dirty||S.saving)return;
-  S.saving=true;updateTopbar();
-  try{
-    const ref=await ghReq(`/git/ref/heads/${encodeURIComponent(S.gh.branch)}`);
-    const parentSha=ref.object.sha;
-    const parentCommit=await ghReq(`/git/commits/${parentSha}`);
-    const files={
-      'data/config.json':JSON.stringify(S.site.config,null,2)+'\n',
-      'data/exams.json':JSON.stringify(S.site.exams,null,2)+'\n',
-      'data/questions.json':JSON.stringify(S.site.questions,null,2)+'\n',
-      'data/rankings.json':'[]\n'
-    };
-    const tree=[];
-    for(const [path,content] of Object.entries(files)){
-      const blob=await ghReq('/git/blobs',{method:'POST',body:JSON.stringify({content,encoding:'utf-8'})});
-      tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
+
+    const ADMIN_EMAIL = "roirio522@gmail.com";
+    const ADMIN_UID = "ApSGAroaOCMMHE8RrF5Lmb485g02";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginBox = document.getElementById("loginBox");
+    const adminPanel = document.getElementById("adminPanel");
+    const loginErr = document.getElementById("loginErr");
+    const adminInfo = document.getElementById("adminInfo");
+
+    function isAuthorizedAdmin(user) {
+      return user && (user.uid === ADMIN_UID || user.email === ADMIN_EMAIL);
     }
-    const newTree=await ghReq('/git/trees',{method:'POST',body:JSON.stringify({base_tree:parentCommit.tree.sha,tree})});
-    const newCommit=await ghReq('/git/commits',{method:'POST',body:JSON.stringify({message:'Update site via ExamDaow Admin',tree:newTree.sha,parents:[parentSha]})});
-    await ghReq(`/git/refs/heads/${encodeURIComponent(S.gh.branch)}`,{method:'PATCH',body:JSON.stringify({sha:newCommit.sha})});
-    S.savedSnap=JSON.stringify(S.site);S.dirty=false;
-    toast('Saved! Live site updates in ~1 minute.');
-  }catch(e){
-    toast('Save failed: '+e.message);
-  }
-  S.saving=false;updateTopbar();
-}
 
-/* ---------- Firebase Admin + Secondary App for Creating Students ---------- */
-let fbP=null;
-async function initFirebase(){
-  const cfg=S.site&&S.site.config&&S.site.config.firebase;
-  if(!validFb(cfg))throw new Error('Firebase config missing in Website Settings.');
-  if(!fbP){
-    fbP=Promise.all([import(FB_URL+'firebase-app.js'),import(FB_URL+'firebase-auth.js'),import(FB_URL+'firebase-firestore.js')]).then(([a,au,f])=>{
-      const app=a.getApps().find(x=>x.name==='[DEFAULT]')||a.initializeApp(cfg);
-      const auth=au.getAuth(app);
-      const db=f.getFirestore(app);
-      S.fb={a,au,f,app,auth,db,cfg:deep(cfg)};
-      au.onAuthStateChanged(auth,u=>{
-        S.fbUser=u;
-        if(u&&(S.page==='students'||S.page==='results'||S.page==='dash')){
-          loadStudents(true).catch(()=>{});
-          loadResults(true).catch(()=>{});
+    onAuthStateChanged(auth, (user) => {
+      if (isAuthorizedAdmin(user)) {
+        loginBox.classList.add("hidden");
+        adminPanel.classList.remove("hidden");
+        adminInfo.textContent = user.email;
+        loadAllData();
+      } else {
+        loginBox.classList.remove("hidden");
+        adminPanel.classList.add("hidden");
+        if (user) {
+          loginErr.textContent = "এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।";
+          signOut(auth);
         }
-        render();
-      });
-      return S.fb;
-    }).catch(e=>{fbP=null;throw e});
-  }
-  return fbP;
-}
-function fbErr(e){
-  const c=(e&&e.code)||'';
-  if(/invalid-credential|wrong-password|user-not-found/.test(c))return 'Wrong admin email or password.';
-  if(c==='auth/email-already-in-use')return 'That email already has a Firebase Auth account.';
-  if(c==='auth/weak-password')return 'Password must be at least 6 characters.';
-  if(c==='permission-denied')return 'Permission denied — make sure this admin email matches isAdmin() in your Firestore Rules.';
-  return (e&&e.message)||'Firebase error.';
-}
-async function loadStudents(quiet){
-  if(!S.fb||!S.fbUser)return;
-  if(!quiet){S.fbBusy=true;S.fbErr='';render()}
-  try{
-    const {f,db}=S.fb;
-    const snap=await f.getDocs(f.collection(db,'students'));
-    const rows=[];snap.forEach(d=>rows.push(Object.assign({uid:d.id},d.data())));
-    rows.sort((a,b)=>(b.createdMs||0)-(a.createdMs||0));
-    S.students=rows;S.stuLoaded=true;S.fbErr='';
-  }catch(e){S.fbErr=fbErr(e)}
-  S.fbBusy=false;render();
-}
-async function loadResults(quiet){
-  if(!S.fb||!S.fbUser)return;
-  if(!quiet){S.fbBusy=true;S.fbErr='';render()}
-  try{
-    const {f,db}=S.fb;
-    const snap=await f.getDocs(f.query(f.collection(db,'attempts'),f.orderBy('createdMs','desc'),f.limit(500)));
-    const rows=[];snap.forEach(d=>rows.push(Object.assign({rid:d.id},d.data())));
-    S.results=rows;S.resLoaded=true;S.fbErr='';
-  }catch(e){S.fbErr=fbErr(e)}
-  S.fbBusy=false;render();
-}
-async function createStudentAccount(d){
-  const {a,au,f,db,cfg}=S.fb;
-  const appName='studentCreator_'+Date.now();
-  const secApp=a.initializeApp(cfg,appName);
-  const secAuth=au.getAuth(secApp);
-  try{
-    const cred=await au.createUserWithEmailAndPassword(secAuth,d.email,d.password);
-    const uidNew=cred.user.uid;
-    await au.signOut(secAuth);
-    const docData={
-      uid:uidNew,name:d.name,studentId:d.studentId||genStudentId(),email:d.email,
-      phone:d.phone||'',blocked:false,deleted:false,role:'student',
-      extraAttempts:parseInt(d.extraAttempts,10)||0,note:d.note||'',
-      createdMs:Date.now(),createdBy:'admin'
-    };
-    await f.setDoc(f.doc(db,'students',uidNew),docData);
-    S.students.unshift(docData);
-    toast('Student account created!');
-    return true;
-  }finally{
-    try{await a.deleteApp(secApp)}catch(_){}
-  }
-}
-async function recomputeRankFor(examId,stuUid){
-  const {f,db}=S.fb;
-  const snap=await f.getDocs(f.query(f.collection(db,'attempts'),f.where('uid','==',stuUid)));
-  const examAtts=[];snap.forEach(d=>{const x=d.data();if(x.examId===examId)examAtts.push(x)});
-  const rRef=f.doc(db,'examRanks',examId,'r',stuUid);
-  if(!examAtts.length){await f.deleteDoc(rRef).catch(()=>{});return}
-  examAtts.sort((a,b)=>(+b.score||0)-(+a.score||0)||(+a.timeSec||0)-(+b.timeSec||0));
-  const best=examAtts[0];
-  await f.setDoc(rRef,{uid:stuUid,name:best.name,studentId:best.studentId,examId,score:best.score,fullMark:best.fullMark,timeSec:best.timeSec,date:new Date(best.createdMs||Date.now()).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),createdMs:best.createdMs||Date.now()});
-}
-
-/* ---------- smart helpers ---------- */
-function parseIdRanges(txt){
-  const out=[],seen=new Set();
-  String(txt||'').split(/[,\s]+/).forEach(tok=>{
-    if(!tok)return;
-    const m=/^(\d+)-(\d+)$/.exec(tok);
-    if(m){let a=+m[1],b=+m[2];if(a>b)[a,b]=[b,a];for(let i=a;i<=b&&i-a<500;i++)if(!seen.has(i)){seen.add(i);out.push(i)}}
-    else if(/^\d+$/.test(tok)){const n=+tok;if(!seen.has(n)){seen.add(n);out.push(n)}}
-  });
-  return out;
-}
-function parseFbSnippet(txt){
-  const keys=['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];
-  const out={};
-  keys.forEach(k=>{
-    const m=new RegExp(k+'["\']?\\s*[:=]\\s*["\']([^"\']+)["\']').exec(txt||'');
-    if(m)out[k]=m[1].trim();
-  });
-  return out;
-}
-function exportResultsCsv(){
-  const cols=['Date','Exam','Student Name','Student ID','Email','Score','Full Mark','Correct','Wrong','Skipped','Time (sec)','Tab Switches','Auto Submitted'];
-  const escCsv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=filteredResults().map(r=>[fmtDate(r.createdMs),r.examTitle,r.name,r.studentId,r.email,r.score,r.fullMark,r.correct,r.wrong,r.skipped,r.timeSec,r.tabSwitches||0,r.autoSubmitted?'YES':'NO'].map(escCsv).join(','));
-  const blob=new Blob(['\ufeff'+[cols.map(escCsv).join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='examdaow_results.csv';a.click();
-}
-function arm(key,fn){
-  if(S.armKey===key){S.armKey='';fn()}
-  else{S.armKey=key;render();setTimeout(()=>{if(S.armKey===key){S.armKey='';render()}},3500)}
-}
-
-/* ---------- render ---------- */
-function render(){
-  if(!S.gh){renderLogin();return}
-  const c=S.site.config;
-  const pages=[
-    ['dash','Dashboard',IC.home],
-    ['questions',`Questions (${S.site.questions.length})`,IC.q],
-    ['exams',`Model Tests (${S.site.exams.length})`,IC.ex],
-    ['students','Students',IC.usr],
-    ['results','Results & Ranks',IC.res],
-    ['notices','Notices',IC.bell],
-    ['settings','Site Settings',IC.cog],
-    ['help','Help',IC.help]
-  ];
-  let body='';
-  if(S.page==='dash')body=dashPage();
-  else if(S.page==='questions')body=questionsPage();
-  else if(S.page==='exams')body=examsPage();
-  else if(S.page==='students')body=studentsPage();
-  else if(S.page==='results')body=resultsPage();
-  else if(S.page==='notices')body=noticesPage();
-  else if(S.page==='settings')body=settingsPage();
-  else if(S.page==='help')body=helpPage();
-  $('#root').innerHTML=`
-  <header class="topbar">
-    <div class="tname"><span class="dot">E</span><span>${esc(c.siteName||'examdaow.site')} Admin</span></div>
-    <span class="pill" id="dpill"${S.dirty?'':' hidden'}>Unsaved changes</span>
-    <a class="btn sm ghost" href="../" target="_blank" rel="noopener">View site ↗</a>
-    <button class="btn sm" id="bdisc" data-act="discard"${S.dirty&&!S.saving?'':' disabled'}>Discard</button>
-    <button class="btn sm pri" id="bsave" data-act="save-all"${S.dirty&&!S.saving?'':' disabled'}>${S.saving?'Saving…':'Save changes'}</button>
-  </header>
-  <div class="shell">
-    <nav class="nav">
-      ${pages.map(([id,lbl,ic])=>`<button class="${S.page===id?'on':''}" data-act="nav" data-v="${id}">${ic}<span>${esc(lbl)}</span></button>`).join('')}
-      <div class="sep"></div>
-      <button data-act="signout-gh">${IC.out}<span>Disconnect GitHub</span></button>
-    </nav>
-    <main class="main">${body}</main>
-  </div>`;
-  renderDrawer();
-}
-
-function renderLogin(){
-  let saved={owner:'',repo:'',branch:'main',token:''};
-  try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)saved=Object.assign(saved,x)}catch(_){}
-  $('#root').innerHTML=`<div class="login"><form class="lcard" id="f-gh">
-    <div class="lmark">E</div>
-    <h1>ExamDaow Admin</h1>
-    <p>Sign in with your GitHub Fine-Grained Token (<b>Contents: Read and write</b>) to manage questions, model tests, notices &amp; site settings.</p>
-    ${S.loginErr?`<div class="note bad">${esc(S.loginErr)}</div>`:''}
-    <div class="two">
-      <div class="fld"><label for="gh-o">GitHub Username</label><input class="in" id="gh-o" required value="${esc(saved.owner)}" placeholder="rdx1828"></div>
-      <div class="fld"><label for="gh-b">Branch</label><input class="in" id="gh-b" required value="${esc(saved.branch||'main')}"></div>
-    </div>
-    <div class="fld"><label for="gh-r">Repository Name</label><input class="in" id="gh-r" required value="${esc(saved.repo)}" placeholder="examdaow-site"></div>
-    <div class="fld"><label for="gh-t">Fine-Grained Access Token</label><input class="in mono" id="gh-t" type="password" required value="${esc(saved.token)}" placeholder="github_pat_..."></div>
-    <label class="chk" style="margin:6px 0 14px"><input type="checkbox" id="gh-rem"${saved.token?' checked':''}>Remember on this device</label>
-    <button class="btn pri" style="width:100%" type="submit"${S.loginBusy?' disabled':''}>${S.loginBusy?'Connecting…':'Connect & Load Site'}</button>
-    <p class="hint" style="margin-top:12px">Token is stored only in this browser. Never share it with anyone.</p>
-  </form></div>`;
-}
-
-function dashPage(){
-  const fbOk=validFb(S.site.config.firebase);
-  const items=[
-    [true,'GitHub connected & data loaded',`${S.gh.owner}/${S.gh.repo}`],
-    [fbOk,'Firebase config added in Site Settings',fbOk?'Ready':'Required for accounts'],
-    [!!S.fbUser,'Firebase Admin signed in',S.fbUser?S.fbUser.email:'Sign in on Students tab']
-  ];
-  return `<div class="ph"><div><h1>Dashboard</h1><p>Manage examdaow.site content, students, and real-time results.</p></div></div>
-  <div class="stats">
-    <div class="stat"><b>${S.site.questions.length}</b><span>Verified Questions</span></div>
-    <div class="stat"><b>${S.site.exams.length}</b><span>Model Tests</span></div>
-    <div class="stat"><b>${(S.site.config.notices||[]).length}</b><span>Notices</span></div>
-    <div class="stat"><b>${S.stuLoaded?S.students.length:'—'}</b><span>Students (Firebase)</span></div>
-    <div class="stat"><b>${S.resLoaded?S.results.length:'—'}</b><span>Attempts (Firebase)</span></div>
-  </div>
-  <div class="card"><h2>Setup Checklist</h2><p class="sub">Complete these once to activate live student accounts &amp; rankings.</p>
-    ${items.map(([ok,t,r])=>`<div class="check${ok?' done':''}"><b><span class="ck">${ok?'✓':'•'}</span>${esc(t)}</b><span class="tag${ok?' ok':''}">${esc(r)}</span></div>`).join('')}
-  </div>
-  <div class="card"><h2>Quick Actions</h2><div class="acts" style="margin-top:10px">
-    <button class="btn pri" data-act="new-q">+ Add Question</button>
-    <button class="btn" data-act="new-ex">+ Add Model Test</button>
-    <button class="btn" data-act="nav" data-v="students">Manage Students</button>
-    <button class="btn" data-act="nav" data-v="results">View Results</button>
-    <button class="btn" data-act="nav" data-v="settings">Firebase &amp; Settings</button>
-  </div></div>`;
-}
-
-/* ---------- Questions ---------- */
-function filteredQs(){
-  const q=S.qSearch.trim().toLowerCase();
-  return S.site.questions.filter(x=>(!S.qSub||x.subject===S.qSub)&&(!S.qYear||x.year===S.qYear)&&(!q||[x.id,x.question,x.topic,x.year,(x.options||[]).join(' ')].join(' ').toLowerCase().includes(q)));
-}
-function questionsPage(){
-  const years=[...new Set(S.site.questions.map(x=>x.year).filter(Boolean))].sort().reverse();
-  const list=filteredQs(),per=50,pages=Math.max(1,Math.ceil(list.length/per));
-  if(S.qPage>=pages)S.qPage=pages-1;
-  const slice=list.slice(S.qPage*per,(S.qPage+1)*per);
-  return `<div class="ph"><div><h1>Questions (${list.length})</h1><p>Saved to <code>data/questions.json</code> when you click Save changes.</p></div><button class="btn pri" data-act="new-q">+ Add Question</button></div>
-  <div class="card">
-    <div class="tools">
-      <input class="in" id="qf-s" placeholder="Search question, ID, topic…" value="${esc(S.qSearch)}">
-      <select class="in" id="qf-sub"><option value="">All subjects</option>${SUBJECTS.map(s=>`<option${S.qSub===s?' selected':''}>${esc(s)}</option>`).join('')}</select>
-      <select class="in" id="qf-yr"><option value="">All years</option>${years.map(y=>`<option${S.qYear===y?' selected':''}>${esc(y)}</option>`).join('')}</select>
-    </div>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Question</th><th>Subject / Year</th><th>Actions</th></tr></thead><tbody>
-      ${slice.map(q=>`<tr>
-        <td><b>#${esc(q.id)}</b></td>
-        <td><div style="font-weight:500">${esc(q.question)}</div><div style="color:var(--mute);font-size:12px;margin-top:2px">${esc(q.topic||'')} • Ans: ${esc((q.options||[])[q.correct]||'-')}</div></td>
-        <td><span class="tag pri">${esc(q.subject)}</span><div style="font-size:12px;color:var(--mute);margin-top:3px">${esc(q.year||'')}</div></td>
-        <td><div class="acts">
-          <button class="btn sm" data-act="edit-q" data-id="${esc(q.id)}">Edit</button>
-          <button class="btn sm bad${S.armKey==='dq_'+q.id?' arm':''}" data-act="del-q" data-id="${esc(q.id)}">${S.armKey==='dq_'+q.id?'Confirm?':'Delete'}</button>
-        </div></td>
-      </tr>`).join('')||'<tr><td colspan="4" class="empty">No matching questions.</td></tr>'}
-    </tbody></table></div>
-    <div class="pager"><span>Page ${S.qPage+1} of ${pages}</span><div class="acts">
-      <button class="btn sm" data-act="qp" data-v="-1"${S.qPage<=0?' disabled':''}>Prev</button>
-      <button class="btn sm" data-act="qp" data-v="1"${S.qPage>=pages-1?' disabled':''}>Next</button>
-    </div></div>
-  </div>`;
-}
-
-/* ---------- Exams ---------- */
-function examsPage(){
-  const qids=new Set(S.site.questions.map(x=>x.id));
-  return `<div class="ph"><div><h1>Model Tests (${S.site.exams.length})</h1><p>Configure duration, negative marking, attempt limits, and question sets.</p></div><button class="btn pri" data-act="new-ex">+ Add Model Test</button></div>
-  ${S.site.exams.map((ex,i)=>{
-    const missing=(ex.questionIds||[]).filter(id=>!qids.has(id)).length;
-    return `<div class="item-row${ex.visible===false?' off':''}">
-      <div style="min-width:220px;flex:1">
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
-          <span class="tag pri">${esc(ex.subject||'')}</span>
-          <span class="tag">${esc(ex.batch||'')}</span>
-          ${ex.visible===false?'<span class="tag bad">Hidden</span>':'<span class="tag ok">Visible</span>'}
-          ${missing?`<span class="tag warn">${missing} missing IDs</span>`:''}
-        </div>
-        <b style="font-size:15.5px">${esc(ex.title)}</b>
-        <div style="font-size:13px;color:var(--mute);margin-top:2px">ID: <code>${esc(ex.id)}</code> • ${(ex.questionIds||[]).length} Qs • ${esc(ex.duration)} min • +${esc(ex.markPerQ)} / -${esc(ex.negativeMark)} • Limit: ${esc(ex.attemptsLimit)}</div>
-      </div>
-      <div class="acts">
-        <button class="btn sm ic" data-act="ex-mv" data-i="${i}" data-d="-1"${i===0?' disabled':''} title="Move up">↑</button>
-        <button class="btn sm ic" data-act="ex-mv" data-i="${i}" data-d="1"${i===S.site.exams.length-1?' disabled':''} title="Move down">↓</button>
-        <button class="btn sm" data-act="edit-ex" data-id="${esc(ex.id)}">Edit</button>
-        <button class="btn sm bad${S.armKey==='de_'+ex.id?' arm':''}" data-act="del-ex" data-id="${esc(ex.id)}">${S.armKey==='de_'+ex.id?'Confirm?':'Delete'}</button>
-      </div>
-    </div>`;
-  }).join('')||'<div class="empty">No model tests yet.</div>'}`;
-}
-
-/* ---------- Firebase gate card (shared by Students & Results) ---------- */
-function fbGateCard(){
-  if(!validFb(S.site.config.firebase)){
-    return `<div class="card"><h2>Connect Firebase First</h2><p class="sub">Real student accounts, blocking, password reset emails &amp; global rankings run 100% free on Firebase Spark (Auth + Firestore).</p>
-    <div class="note info">Go to <b>Site Settings → Firebase Config</b>, paste your Firebase config snippet, click <b>Save changes</b>, then return here.</div>
-    <button class="btn pri" data-act="nav" data-v="settings">Open Site Settings</button></div>`;
-  }
-  if(!S.fbUser){
-    return `<div class="card" style="max-width:460px"><h2>Firebase Admin Sign-In</h2><p class="sub">Sign in with your admin email (the exact email written in <code>isAdmin()</code> inside <code>firestore.rules</code>).</p>
-    ${S.fbErr?`<div class="note bad">${esc(S.fbErr)}</div>`:''}
-    <form id="f-fb-login">
-      <div class="fld"><label for="fa-em">Admin Email</label><input class="in" id="fa-em" type="email" required placeholder="you@gmail.com"></div>
-      <div class="fld"><label for="fa-pw">Password</label><input class="in" id="fa-pw" type="password" required></div>
-      <button class="btn pri" type="submit"${S.fbBusy?' disabled':''}>${S.fbBusy?'Signing in…':'Sign in to Firebase'}</button>
-    </form></div>`;
-  }
-  return '';
-}
-
-/* ---------- Students (Create, Edit, Block/Unblock, Password Reset Email, Delete) ---------- */
-function filteredStudents(){
-  const q=S.stuSearch.trim().toLowerCase();
-  return S.students.filter(s=>{
-    if(S.stuFilter==='active'&&(s.blocked||s.deleted))return false;
-    if(S.stuFilter==='blocked'&&!s.blocked)return false;
-    if(!q)return true;
-    return [s.name,s.studentId,s.email,s.phone,s.note].join(' ').toLowerCase().includes(q);
-  });
-}
-function studentsPage(){
-  const gate=fbGateCard();if(gate)return `<div class="ph"><div><h1>Students</h1><p>Manage student accounts via free Firebase Auth + Firestore.</p></div></div>`+gate;
-  const list=filteredStudents();
-  return `<div class="ph"><div><h1>Students (${S.students.length})</h1><p>Signed in as <b>${esc(S.fbUser.email)}</b></p></div>
-    <div class="acts"><button class="btn pri" data-act="new-stu">+ Create Student</button><button class="btn sm" data-act="refresh-stu">Refresh</button><button class="btn sm ghost" data-act="fb-out">Sign out</button></div></div>
-  ${S.fbErr?`<div class="note bad">${esc(S.fbErr)}</div>`:''}
-  <div class="note info"><b>Password Reset (Free Spark plan):</b> Firebase blocks client-side JS from directly overwriting another user's password. Use <b>Reset PW</b> to email an official password-reset link straight to the student (students can also change passwords inside their Dashboard).</div>
-  <div class="card">
-    <div class="tools">
-      <input class="in" id="sf-s" placeholder="Search name, ID, email, phone…" value="${esc(S.stuSearch)}">
-      <select class="in" id="sf-f"><option value="all"${S.stuFilter==='all'?' selected':''}>All</option><option value="active"${S.stuFilter==='active'?' selected':''}>Active</option><option value="blocked"${S.stuFilter==='blocked'?' selected':''}>Blocked</option></select>
-    </div>
-    ${!S.stuLoaded?'<div class="empty">Loading students…</div>':`
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Student</th><th>ID / Contact</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-      ${list.map(s=>`<tr>
-        <td><b>${esc(s.name)}</b><div style="font-size:12px;color:var(--mute)">Joined: ${esc(fmtDate(s.createdMs))}${s.note?' • '+esc(s.note):''}</div></td>
-        <td><code>${esc(s.studentId||'-')}</code><div style="font-size:12.5px;color:var(--mute)">${esc(s.email||'')}${s.phone?' • '+esc(s.phone):''}</div></td>
-        <td>${s.blocked?'<span class="tag bad">Blocked</span>':'<span class="tag ok">Active</span>'}${s.extraAttempts?` <span class="tag pri">+${s.extraAttempts} tries</span>`:''}</td>
-        <td><div class="acts">
-          <button class="btn sm" data-act="edit-stu" data-id="${esc(s.uid)}">Edit</button>
-          <button class="btn sm" data-act="pw-stu" data-em="${esc(s.email||'')}">Reset PW</button>
-          <button class="btn sm${s.blocked?' ok':''}" data-act="blk-stu" data-id="${esc(s.uid)}">${s.blocked?'Unblock':'Block'}</button>
-          <button class="btn sm bad${S.armKey==='ds_'+s.uid?' arm':''}" data-act="del-stu" data-id="${esc(s.uid)}">${S.armKey==='ds_'+s.uid?'Delete?':'Delete'}</button>
-        </div></td>
-      </tr>`).join('')||'<tr><td colspan="4" class="empty">No students found.</td></tr>'}
-    </tbody></table></div>`}
-  </div>`;
-}
-
-/* ---------- Results & Rankings ---------- */
-function filteredResults(){
-  const q=S.resSearch.trim().toLowerCase();
-  let l=S.results.filter(r=>(!S.resExam||r.examId===S.resExam)&&(!q||[r.name,r.studentId,r.email,r.examTitle].join(' ').toLowerCase().includes(q)));
-  if(S.resSort==='score')l=l.slice().sort((a,b)=>(+b.score||0)-(+a.score||0)||(+a.timeSec||0)-(+b.timeSec||0));
-  return l;
-}
-function resultsPage(){
-  const gate=fbGateCard();if(gate)return `<div class="ph"><div><h1>Results &amp; Merit List</h1><p>Inspect every student's exam attempts and tab-switch warnings.</p></div></div>`+gate;
-  const list=filteredResults();
-  return `<div class="ph"><div><h1>Results &amp; Merit List (${list.length})</h1><p>Deleting an attempt automatically recalculates that student's merit-list rank.</p></div>
-    <div class="acts"><button class="btn sm" data-act="csv-res">Export CSV</button><button class="btn sm" data-act="refresh-res">Refresh</button></div></div>
-  ${S.fbErr?`<div class="note bad">${esc(S.fbErr)}</div>`:''}
-  <div class="card">
-    <div class="tools">
-      <input class="in" id="rf-s" placeholder="Search name, ID, email…" value="${esc(S.resSearch)}">
-      <select class="in" id="rf-ex"><option value="">All exams</option>${S.site.exams.map(e=>`<option value="${esc(e.id)}"${S.resExam===e.id?' selected':''}>${esc(e.title)}</option>`).join('')}</select>
-      <select class="in" id="rf-so"><option value="new"${S.resSort==='new'?' selected':''}>Newest first</option><option value="score"${S.resSort==='score'?' selected':''}>Highest score</option></select>
-    </div>
-    ${!S.resLoaded?'<div class="empty">Loading results…</div>':`
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Student</th><th>Exam</th><th>Score</th><th>Integrity</th><th>Action</th></tr></thead><tbody>
-      ${list.map(r=>`<tr>
-        <td><b>${esc(r.name)}</b><div style="font-size:12px;color:var(--mute)">${esc(r.studentId||'-')} • ${esc(r.email||'')}</div></td>
-        <td>${esc(r.examTitle||r.examId)}<div style="font-size:12px;color:var(--mute)">${esc(fmtDate(r.createdMs))} • ${Math.floor((r.timeSec||0)/60)}m ${(r.timeSec||0)%60}s</div></td>
-        <td><b style="color:var(--pri);font-size:15px">${esc(r.score)}/${esc(r.fullMark)}</b><div style="font-size:12px;color:var(--mute)">✓${r.correct||0} ✗${r.wrong||0} ○${r.skipped||0}</div></td>
-        <td>${r.tabSwitches?`<span class="tag bad">${r.tabSwitches} tab switches</span>`:'<span class="tag ok">Clean</span>'}${r.autoSubmitted?' <span class="tag warn">Auto</span>':''}</td>
-        <td><button class="btn sm bad${S.armKey==='dr_'+r.rid?' arm':''}" data-act="del-res" data-id="${esc(r.rid)}" data-ex="${esc(r.examId)}" data-u="${esc(r.uid)}">${S.armKey==='dr_'+r.rid?'Confirm?':'Delete'}</button></td>
-      </tr>`).join('')||'<tr><td colspan="5" class="empty">No results found.</td></tr>'}
-    </tbody></table></div>`}
-  </div>`;
-}
-
-/* ---------- Notices ---------- */
-function noticesPage(){
-  const list=S.site.config.notices||[];
-  return `<div class="ph"><div><h1>Notices (${list.length})</h1><p>Shown inside the Notice Board sheet on the public website.</p></div><button class="btn pri" data-act="new-nt">+ Add Notice</button></div>
-  ${list.map((n,i)=>`<div class="item-row"><div style="flex:1;min-width:200px">
-    <div style="display:flex;gap:6px;margin-bottom:4px">${n.pinned?'<span class="tag warn">Pinned</span>':''}<span class="tag">${esc(n.date||'')}</span></div>
-    <b>${esc(n.title)}</b><div style="color:var(--mute);font-size:13.5px;white-space:pre-line">${esc(n.body)}</div>
-  </div><div class="acts">
-    <button class="btn sm" data-act="edit-nt" data-i="${i}">Edit</button>
-    <button class="btn sm bad${S.armKey==='dn_'+i?' arm':''}" data-act="del-nt" data-i="${i}">${S.armKey==='dn_'+i?'Confirm?':'Delete'}</button>
-  </div></div>`).join('')||'<div class="empty">No notices yet.</div>'}`;
-}
-
-/* ---------- Site Settings ---------- */
-function settingsPage(){
-  const c=S.site.config,fb=c.firebase||{};
-  return `<div class="ph"><div><h1>Site Settings</h1><p>Edit look, text, Liquid Glass, Mobile Bottom Nav &amp; Firebase connection. Click <b>Save changes</b> when done.</p></div></div>
-  <div class="card"><h2>Firebase Config (Student Accounts &amp; Live Merit List)</h2><p class="sub">Paste the entire <code>firebaseConfig</code> snippet from Firebase Console to auto-fill all fields below.</p>
-    <div class="fld"><label for="fb-paste">Quick Paste Snippet</label><textarea class="in mono" id="fb-paste" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };'></textarea><div style="margin-top:6px"><button class="btn sm" data-act="parse-fb">Auto-fill from snippet</button></div></div>
-    <div class="two">
-      <div class="fld"><label>apiKey</label><input class="in mono" data-fb="apiKey" value="${esc(fb.apiKey||'')}"></div>
-      <div class="fld"><label>authDomain</label><input class="in mono" data-fb="authDomain" value="${esc(fb.authDomain||'')}"></div>
-      <div class="fld"><label>projectId</label><input class="in mono" data-fb="projectId" value="${esc(fb.projectId||'')}"></div>
-      <div class="fld"><label>storageBucket</label><input class="in mono" data-fb="storageBucket" value="${esc(fb.storageBucket||'')}"></div>
-      <div class="fld"><label>messagingSenderId</label><input class="in mono" data-fb="messagingSenderId" value="${esc(fb.messagingSenderId||'')}"></div>
-      <div class="fld"><label>appId</label><input class="in mono" data-fb="appId" value="${esc(fb.appId||'')}"></div>
-    </div>
-  </div>
-  <div class="card"><h2>Brand &amp; Theme</h2>
-    <div class="two">
-      <div class="fld"><label>Site Name</label><input class="in" data-cfg="siteName" value="${esc(c.siteName||'')}"></div>
-      <div class="fld"><label>Tagline</label><input class="in" data-cfg="tagline" value="${esc(c.tagline||'')}"></div>
-    </div>
-    <div class="two">
-      <div class="fld"><label>Brand Color</label><div class="color-in"><input type="color" id="clr-p" value="${esc(c.brandColor||'#1E3A8A')}"><input class="in mono" data-cfg="brandColor" id="clr-t" value="${esc(c.brandColor||'#1E3A8A')}"></div></div>
-      <div class="fld"><label>Tab-Switch Auto-Submit Limit</label><input class="in" type="number" min="1" max="10" data-cfg="tabSwitchLimit" value="${esc(c.tabSwitchLimit||3)}"></div>
-    </div>
-    <div class="row-sw"><div><b>Liquid Glass look</b><div class="hint">Translucent floating glass style (same as Golden Era BD).</div></div><button class="sw" role="switch" aria-checked="${c.liquidGlass!==false}" data-act="tog" data-k="liquidGlass"></button></div>
-    <div class="row-sw"><div><b>Mobile Bottom Navigation Bar</b><div class="hint">Floating bottom bar on phone screens.</div></div><button class="sw" role="switch" aria-checked="${c.bottomNav!==false}" data-act="tog" data-k="bottomNav"></button></div>
-  </div>
-  <div class="card"><h2>Hero &amp; Marquee Text</h2>
-    <div class="two">
-      <div class="fld"><label>Eyebrow Badge</label><input class="in" data-cfg="heroEyebrow" value="${esc(c.heroEyebrow||'')}"></div>
-      <div class="fld"><label>Primary Button Text</label><input class="in" data-cfg="heroBtn" value="${esc(c.heroBtn||'')}"></div>
-    </div>
-    <div class="fld"><label>Hero Title</label><input class="in" data-cfg="heroTitle" value="${esc(c.heroTitle||'')}"></div>
-    <div class="fld"><label>Hero Subtitle</label><input class="in" data-cfg="heroSub" value="${esc(c.heroSub||'')}"></div>
-    <div class="fld"><label>Marquee Lines (one per line)</label><textarea class="in" data-lines="marquee">${esc((c.marquee||[]).join('\n'))}</textarea></div>
-    <div class="fld"><label>Hero Perks (one per line)</label><textarea class="in" data-lines="perks">${esc((c.perks||[]).join('\n'))}</textarea></div>
-    <div class="fld"><label>Footer Policies (one per line)</label><textarea class="in" data-lines="policies">${esc((c.policies||[]).join('\n'))}</textarea></div>
-  </div>
-  <div class="card"><h2>Contact &amp; Footer</h2>
-    <div class="three">
-      <div class="fld"><label>WhatsApp (optional)</label><input class="in" data-cfg="whatsapp" value="${esc(c.whatsapp||'')}" placeholder="01XXXXXXXXX"></div>
-      <div class="fld"><label>Facebook Page</label><input class="in" data-cfg="facebook" value="${esc(c.facebook||'')}" placeholder="https://facebook.com/..."></div>
-      <div class="fld"><label>Email</label><input class="in" data-cfg="contactEmail" value="${esc(c.contactEmail||'')}"></div>
-    </div>
-    <div class="fld"><label>Short About</label><input class="in" data-cfg="about" value="${esc(c.about||'')}"></div>
-    <div class="fld"><label>Copyright Text</label><input class="in" data-cfg="copyright" value="${esc(c.copyright||'')}"></div>
-  </div>`;
-}
-
-function helpPage(){
-  return `<div class="ph"><div><h1>Quick Setup Guide</h1><p>Keep your site running smoothly on 100% free GitHub Pages + Firebase Spark.</p></div></div>
-  <div class="card"><h2>1. Free Firebase Setup</h2><ol class="steps">
-    <li>Go to <code>console.firebase.google.com</code> → create a new project (e.g. <code>examdaow-site</code>).</li>
-    <li>Enable <b>Authentication → Sign-in method → Email/Password</b>.</li>
-    <li>In <b>Authentication → Users</b>, click <b>Add user</b> to create your Admin email &amp; password.</li>
-    <li>Create <b>Firestore Database</b> (production mode), open <b>Rules</b>, paste the contents of <code>firestore.rules</code>, replace <code>YOUR_ADMIN_EMAIL@gmail.com</code> with your exact admin email, and click <b>Publish</b>.</li>
-    <li>In <b>Project Settings → Your apps → Web (&lt;/&gt;)</b>, copy <code>firebaseConfig</code>, paste it into <b>Site Settings → Firebase Config</b>, and click <b>Save changes</b>.</li>
-  </ol></div>
-  <div class="card"><h2>2. Deleting a Student Email Fully</h2><p class="sub">Clicking Delete in the Students tab removes their Firestore profile &amp; merit-list entries, which immediately locks them out permanently. To free up that exact email for re-registration, remove the row inside Firebase Console → Authentication → Users.</p></div>`;
-}
-
-/* ---------- Slide-Over Drawer Editors ---------- */
-function renderDrawer(){
-  const root=$('#drw');
-  if(!S.drawer){root.innerHTML='';return}
-  const {kind,data}=S.drawer;
-  let title='',body='',foot='';
-  if(kind==='q'){
-    title=data._new?'Add Question':`Edit Question #${data.id}`;
-    body=`<div class="three">
-      <div class="fld"><label>ID</label><input class="in" type="number" id="dq-id" value="${esc(data.id)}"></div>
-      <div class="fld"><label>Subject</label><select class="in" id="dq-sub">${SUBJECTS.map(s=>`<option${data.subject===s?' selected':''}>${esc(s)}</option>`).join('')}</select></div>
-      <div class="fld"><label>Year</label><input class="in" id="dq-yr" value="${esc(data.year||'')}" placeholder="2024-25"></div>
-    </div>
-    <div class="two">
-      <div class="fld"><label>Topic</label><input class="in" id="dq-top" value="${esc(data.topic||'')}"></div>
-      <div class="fld"><label>Star (1–5)</label><input class="in" type="number" min="1" max="5" id="dq-st" value="${esc(data.star||3)}"></div>
-    </div>
-    <div class="fld"><label>Question</label><textarea class="in" id="dq-q">${esc(data.question||'')}</textarea></div>
-    <div class="fld"><label>Options (select the correct answer radio)</label>
-      ${[0,1,2,3].map(i=>`<div class="opt-ed"><input type="radio" name="dq-cor" value="${i}"${(+data.correct||0)===i?' checked':''}><input class="in" id="dq-o${i}" value="${esc((data.options||[])[i]||'')}" placeholder="Option ${i+1}"></div>`).join('')}
-    </div>
-    <div class="fld"><label>Explanation</label><textarea class="in" id="dq-exp">${esc(data.explanation||'')}</textarea></div>`;
-    foot=`<button class="btn" data-act="drw-close">Cancel</button><button class="btn pri" data-act="drw-save-q">Apply (remember to Save changes)</button>`;
-  }else if(kind==='ex'){
-    title=data._new?'Add Model Test':'Edit Model Test';
-    body=`<div class="two">
-      <div class="fld"><label>Test ID (slug)</label><input class="in mono" id="de-id" value="${esc(data.id||'')}" placeholder="ru-bn-6"></div>
-      <div class="fld"><label>Subject</label><select class="in" id="de-sub">${EX_SUBJECTS.map(s=>`<option${data.subject===s?' selected':''}>${esc(s)}</option>`).join('')}</select></div>
-    </div>
-    <div class="fld"><label>Title</label><input class="in" id="de-ti" value="${esc(data.title||'')}"></div>
-    <div class="fld"><label>Batch</label><input class="in" list="blist" id="de-ba" value="${esc(data.batch||BATCHES[0])}"><datalist id="blist">${BATCHES.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
-    <div class="two">
-      <div class="fld"><label>Duration (min)</label><input class="in" type="number" min="1" id="de-du" value="${esc(data.duration||15)}"></div>
-      <div class="fld"><label>Attempt Limit</label><input class="in" type="number" min="1" id="de-al" value="${esc(data.attemptsLimit||15)}"></div>
-      <div class="fld"><label>Mark per Q</label><input class="in" type="number" step="0.05" id="de-mp" value="${esc(data.markPerQ||1.25)}"></div>
-      <div class="fld"><label>Negative Mark</label><input class="in" type="number" step="0.05" min="0" id="de-nm" value="${esc(data.negativeMark||0.25)}"></div>
-    </div>
-    <div class="fld"><label>Question IDs (supports ranges like <code>1-28, 35, 40</code>)</label><textarea class="in mono" id="de-qids">${esc((data.questionIds||[]).join(', '))}</textarea><div class="hint" id="de-qcnt">${(data.questionIds||[]).length} questions</div></div>
-    <label class="chk"><input type="checkbox" id="de-vis"${data.visible!==false?' checked':''}>Visible on public website</label>`;
-    foot=`<button class="btn" data-act="drw-close">Cancel</button><button class="btn pri" data-act="drw-save-ex">Apply (remember to Save changes)</button>`;
-  }else if(kind==='stu-new'){
-    title='Create Student Account';
-    body=`<div class="note info">Creates a real Firebase Auth student account using a secondary instance — you stay signed in as Admin.</div>
-    <div class="fld"><label>Full Name</label><input class="in" id="ds-nm" required></div>
-    <div class="two">
-      <div class="fld"><label>Email</label><input class="in" type="email" id="ds-em" required></div>
-      <div class="fld"><label>Initial Password (min 6)</label><input class="in" type="password" id="ds-pw" minlength="6" required></div>
-    </div>
-    <div class="two">
-      <div class="fld"><label>Student ID</label><input class="in mono" id="ds-sid" value="${esc(genStudentId())}"></div>
-      <div class="fld"><label>Phone (optional)</label><input class="in" id="ds-ph"></div>
-    </div>
-    <div class="two">
-      <div class="fld"><label>Extra Attempts Bonus</label><input class="in" type="number" min="0" id="ds-ea" value="0"></div>
-      <div class="fld"><label>Note / Batch</label><input class="in" id="ds-nt"></div>
-    </div>`;
-    foot=`<button class="btn" data-act="drw-close">Cancel</button><button class="btn pri" data-act="drw-create-stu">Create Account</button>`;
-  }else if(kind==='stu-edit'){
-    title='Edit Student';
-    body=`<div class="note">${esc(data.email||'')}</div>
-    <div class="fld"><label>Full Name</label><input class="in" id="de-snm" value="${esc(data.name||'')}"></div>
-    <div class="two">
-      <div class="fld"><label>Student ID</label><input class="in mono" id="de-ssid" value="${esc(data.studentId||'')}"></div>
-      <div class="fld"><label>Phone</label><input class="in" id="de-sph" value="${esc(data.phone||'')}"></div>
-    </div>
-    <div class="two">
-      <div class="fld"><label>Extra Attempts Bonus</label><input class="in" type="number" min="0" id="de-sea" value="${esc(data.extraAttempts||0)}"></div>
-      <div class="fld"><label>Note / Batch</label><input class="in" id="de-snt" value="${esc(data.note||'')}"></div>
-    </div>`;
-    foot=`<button class="btn" data-act="drw-close">Cancel</button><button class="btn pri" data-act="drw-save-stu">Save to Firebase</button>`;
-  }else if(kind==='nt'){
-    title=data._new?'Add Notice':'Edit Notice';
-    body=`<div class="two">
-      <div class="fld"><label>Date</label><input class="in" id="dn-dt" value="${esc(data.date||'')}"></div>
-      <div class="fld" style="display:flex;align-items:flex-end"><label class="chk"><input type="checkbox" id="dn-pin"${data.pinned?' checked':''}>Pinned notice</label></div>
-    </div>
-    <div class="fld"><label>Title</label><input class="in" id="dn-ti" value="${esc(data.title||'')}"></div>
-    <div class="fld"><label>Body</label><textarea class="in" id="dn-bd" style="min-height:130px">${esc(data.body||'')}</textarea></div>`;
-    foot=`<button class="btn" data-act="drw-close">Cancel</button><button class="btn pri" data-act="drw-save-nt">Apply</button>`;
-  }
-  root.innerHTML=`<div class="ov" id="drw-ov"><div class="drw" role="dialog" aria-modal="true"><div class="dh"><h2>${esc(title)}</h2><button class="btn sm ghost" data-act="drw-close">✕</button></div><div class="db">${body}</div><div class="df">${foot}</div></div></div>`;
-}
-
-/* ---------- Events ---------- */
-document.addEventListener('submit',async e=>{
-  if(e.target.id==='f-gh'){
-    e.preventDefault();
-    connectGitHub({owner:$('#gh-o').value.trim(),repo:$('#gh-r').value.trim(),branch:$('#gh-b').value.trim()||'main',token:$('#gh-t').value.trim()},$('#gh-rem').checked);
-  }else if(e.target.id==='f-fb-login'){
-    e.preventDefault();S.fbBusy=true;S.fbErr='';render();
-    try{await initFirebase();await S.fb.au.signInWithEmailAndPassword(S.fb.auth,$('#fa-em').value.trim(),$('#fa-pw').value);toast('Signed in to Firebase')}
-    catch(err){S.fbErr=fbErr(err)}
-    S.fbBusy=false;render();
-  }
-});
-document.addEventListener('click',async e=>{
-  if(e.target.id==='drw-ov'){S.drawer=null;renderDrawer();return}
-  const el=e.target.closest('[data-act]');if(!el)return;
-  const a=el.dataset.act,id=el.dataset.id,v=el.dataset.v;
-  switch(a){
-    case 'nav':
-      S.page=v;render();
-      if((v==='students'||v==='results')&&validFb(S.site.config.firebase)){
-        initFirebase().then(()=>{if(S.fbUser){if(v==='students'&&!S.stuLoaded)loadStudents();if(v==='results'&&!S.resLoaded)loadResults()}}).catch(()=>{});
       }
-      break;
-    case 'save-all':saveAllAtomic();break;
-    case 'discard':if(S.dirty){S.site=JSON.parse(S.savedSnap);S.dirty=false;toast('Changes discarded');render()}break;
-    case 'signout-gh':S.gh=null;S.site=null;S.dirty=false;localStorage.removeItem(KEY);render();break;
-    case 'drw-close':S.drawer=null;renderDrawer();break;
-    case 'tog':{const k=el.dataset.k;S.site.config[k]=!(S.site.config[k]!==false);markDirty();render();break}
-    case 'parse-fb':{
-      const got=parseFbSnippet($('#fb-paste').value);
-      if(!Object.keys(got).length){toast('Could not find Firebase keys in that snippet.');break}
-      S.site.config.firebase=Object.assign({},S.site.config.firebase,got);
-      fbP=null;markDirty();render();toast('Firebase config auto-filled! Click Save changes.');break}
-    /* questions */
-    case 'new-q':{
-      const maxId=S.site.questions.reduce((m,q)=>Math.max(m,+q.id||0),0);
-      S.drawer={kind:'q',data:{_new:true,id:maxId+1,subject:'বাংলা',year:'2024-25',topic:'',star:4,question:'',options:['','','',''],correct:0,explanation:''}};
-      renderDrawer();break}
-    case 'edit-q':{
-      const q=S.site.questions.find(x=>String(x.id)===String(id));if(!q)return;
-      S.drawer={kind:'q',data:Object.assign(deep(q),{_origId:q.id})};renderDrawer();break}
-    case 'drw-save-q':{
-      const nid=parseInt($('#dq-id').value,10);
-      const qtxt=$('#dq-q').value.trim();
-      if(!nid||!qtxt){toast('ID and Question text are required.');return}
-      const obj={id:nid,year:$('#dq-yr').value.trim(),subject:$('#dq-sub').value,topic:$('#dq-top').value.trim(),question:qtxt,options:[0,1,2,3].map(i=>$('#dq-o'+i).value.trim()),correct:parseInt((document.querySelector('input[name="dq-cor"]:checked')||{}).value||'0',10),explanation:$('#dq-exp').value.trim(),star:Math.min(5,Math.max(1,parseInt($('#dq-st').value,10)||3))};
-      if(S.drawer.data._new){
-        if(S.site.questions.some(x=>x.id===nid)){toast('That Question ID already exists.');return}
-        S.site.questions.push(obj);
-      }else{
-        const idx=S.site.questions.findIndex(x=>x.id===S.drawer.data._origId);
-        if(idx>=0)S.site.questions[idx]=obj;
-      }
-      S.drawer=null;markDirty();render();toast('Question updated');break}
-    case 'del-q':arm('dq_'+id,()=>{S.site.questions=S.site.questions.filter(x=>String(x.id)!==String(id));markDirty();render();toast('Question deleted')});break;
-    case 'qp':S.qPage+=+v;render();break;
-    /* exams */
-    case 'new-ex':S.drawer={kind:'ex',data:{_new:true,id:'ru-test-'+(S.site.exams.length+1),title:'',batch:BATCHES[0],subject:'বাংলা',duration:15,markPerQ:1.25,negativeMark:0.25,attemptsLimit:15,questionIds:[],visible:true}};renderDrawer();break;
-    case 'edit-ex':{const ex=S.site.exams.find(x=>x.id===id);if(!ex)return;S.drawer={kind:'ex',data:Object.assign(deep(ex),{_origId:ex.id})};renderDrawer();break}
-    case 'drw-save-ex':{
-      const eid=$('#de-id').value.trim().replace(/\s+/g,'-'),ti=$('#de-ti').value.trim();
-      if(!eid||!ti){toast('ID and Title are required.');return}
-      const obj={id:eid,title:ti,batch:$('#de-ba').value.trim(),subject:$('#de-sub').value,duration:parseInt($('#de-du').value,10)||15,markPerQ:parseFloat($('#de-mp').value)||1.25,negativeMark:Math.max(0,parseFloat($('#de-nm').value)||0),attemptsLimit:parseInt($('#de-al').value,10)||15,questionIds:parseIdRanges($('#de-qids').value),visible:$('#de-vis').checked};
-      if(S.drawer.data._new){if(S.site.exams.some(x=>x.id===eid)){toast('Exam ID already exists.');return}S.site.exams.push(obj)}
-      else{const idx=S.site.exams.findIndex(x=>x.id===S.drawer.data._origId);if(idx>=0)S.site.exams[idx]=obj}
-      S.drawer=null;markDirty();render();toast('Model test updated');break}
-    case 'ex-mv':{const i=+el.dataset.i,d=+el.dataset.d,t=i+d;const a2=S.site.exams;[a2[i],a2[t]]=[a2[t],a2[i]];markDirty();render();break}
-    case 'del-ex':arm('de_'+id,()=>{S.site.exams=S.site.exams.filter(x=>x.id!==id);markDirty();render();toast('Model test deleted')});break;
-    /* notices */
-    case 'new-nt':S.drawer={kind:'nt',data:{_new:true,id:uid('n'),title:'',date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),pinned:false,body:''}};renderDrawer();break;
-    case 'edit-nt':{const i=+el.dataset.i;S.drawer={kind:'nt',data:Object.assign(deep(S.site.config.notices[i]),{_i:i})};renderDrawer();break}
-    case 'drw-save-nt':{
-      const ti=$('#dn-ti').value.trim(),bd=$('#dn-bd').value.trim();if(!ti){toast('Title required');return}
-      const obj={id:S.drawer.data.id||uid('n'),title:ti,date:$('#dn-dt').value.trim(),pinned:$('#dn-pin').checked,body:bd};
-      if(!S.site.config.notices)S.site.config.notices=[];
-      if(S.drawer.data._new)S.site.config.notices.unshift(obj);
-      else S.site.config.notices[S.drawer.data._i]=obj;
-      S.drawer=null;markDirty();render();toast('Notice updated');break}
-    case 'del-nt':{const i=+el.dataset.i;arm('dn_'+i,()=>{S.site.config.notices.splice(i,1);markDirty();render();toast('Notice deleted')});break}
-    /* students */
-    case 'refresh-stu':loadStudents();break;
-    case 'fb-out':if(S.fb)await S.fb.au.signOut(S.fb.auth);S.students=[];S.results=[];S.stuLoaded=false;S.resLoaded=false;render();break;
-    case 'new-stu':S.drawer={kind:'stu-new',data:{}};renderDrawer();break;
-    case 'drw-create-stu':{
-      const nm=$('#ds-nm').value.trim(),em=$('#ds-em').value.trim(),pw=$('#ds-pw').value;
-      if(!nm||!em||pw.length<6){toast('Name, email & 6+ char password required.');return}
-      el.disabled=true;el.textContent='Creating…';
-      try{await createStudentAccount({name:nm,email:em,password:pw,studentId:$('#ds-sid').value.trim(),phone:$('#ds-ph').value.trim(),extraAttempts:$('#ds-ea').value,note:$('#ds-nt').value.trim()});S.drawer=null;render()}
-      catch(err){toast(fbErr(err));el.disabled=false;el.textContent='Create Account'}
-      break}
-    case 'edit-stu':{const s=S.students.find(x=>x.uid===id);if(!s)return;S.drawer={kind:'stu-edit',data:deep(s)};renderDrawer();break}
-    case 'drw-save-stu':{
-      const patch={name:$('#de-snm').value.trim(),studentId:$('#de-ssid').value.trim(),phone:$('#de-sph').value.trim(),extraAttempts:parseInt($('#de-sea').value,10)||0,note:$('#de-snt').value.trim(),updatedMs:Date.now()};
-      try{await S.fb.f.updateDoc(S.fb.f.doc(S.fb.db,'students',S.drawer.data.uid),patch);const s=S.students.find(x=>x.uid===S.drawer.data.uid);if(s)Object.assign(s,patch);S.drawer=null;render();toast('Student updated')}
-      catch(err){toast(fbErr(err))}
-      break}
-    case 'blk-stu':{
-      const s=S.students.find(x=>x.uid===id);if(!s)return;
-      const nb=!s.blocked;
-      try{await S.fb.f.updateDoc(S.fb.f.doc(S.fb.db,'students',id),{blocked:nb,updatedMs:Date.now()});s.blocked=nb;render();toast(nb?'Student blocked':'Student unblocked')}
-      catch(err){toast(fbErr(err))}
-      break}
-    case 'pw-stu':{
-      const em=el.dataset.em;if(!em)return;
-      try{await S.fb.au.sendPasswordResetEmail(S.fb.auth,em);toast('Password reset email sent to '+em)}
-      catch(err){toast(fbErr(err))}
-      break}
-    case 'del-stu':arm('ds_'+id,async()=>{
-      try{
-        const {f,db}=S.fb;
-        await f.deleteDoc(f.doc(db,'students',id));
-        // Remove student from every exam's public merit list
-        await Promise.all(S.site.exams.map(ex=>f.deleteDoc(f.doc(db,'examRanks',ex.id,'r',id)).catch(()=>{})));
-        S.students=S.students.filter(x=>x.uid!==id);
-        render();toast('Student profile & ranks deleted (also delete Auth row in Firebase Console to reuse email)');
-      }catch(err){toast(fbErr(err))}
-    });break;
-    /* results */
-    case 'refresh-res':loadResults();break;
-    case 'csv-res':exportResultsCsv();break;
-    case 'del-res':arm('dr_'+id,async()=>{
-      const exId=el.dataset.ex,su=el.dataset.u;
-      try{
-        await S.fb.f.deleteDoc(S.fb.f.doc(S.fb.db,'attempts',id));
-        await recomputeRankFor(exId,su);
-        S.results=S.results.filter(r=>r.rid!==id);
-        render();toast('Attempt deleted & rank recalculated');
-      }catch(err){toast(fbErr(err))}
-    });break;
-  }
-});
-document.addEventListener('input',e=>{
-  const t=e.target;
-  if(t.dataset.cfg){
-    let val=t.value;
-    if(t.dataset.cfg==='tabSwitchLimit')val=Math.max(1,parseInt(val,10)||3);
-    S.site.config[t.dataset.cfg]=val;
-    if(t.id==='clr-t'&&/^#[0-9a-f]{6}$/i.test(val))$('#clr-p').value=val;
-    markDirty();
-  }else if(t.id==='clr-p'){
-    S.site.config.brandColor=t.value;$('#clr-t').value=t.value;markDirty();
-  }else if(t.dataset.fb){
-    if(!S.site.config.firebase)S.site.config.firebase={};
-    S.site.config.firebase[t.dataset.fb]=t.value.trim();fbP=null;markDirty();
-  }else if(t.dataset.lines){
-    S.site.config[t.dataset.lines]=t.value.split('\n').map(s=>s.trim()).filter(Boolean);markDirty();
-  }else if(t.id==='qf-s'){S.qSearch=t.value;S.qPage=0;keepFocus('qf-s')}
-  else if(t.id==='sf-s'){S.stuSearch=t.value;keepFocus('sf-s')}
-  else if(t.id==='rf-s'){S.resSearch=t.value;keepFocus('rf-s')}
-  else if(t.id==='de-qids'){const c=$('#de-qcnt');if(c)c.textContent=parseIdRanges(t.value).length+' questions'}
-});
-document.addEventListener('change',e=>{
-  const t=e.target;
-  if(t.id==='qf-sub'){S.qSub=t.value;S.qPage=0;render()}
-  else if(t.id==='qf-yr'){S.qYear=t.value;S.qPage=0;render()}
-  else if(t.id==='sf-f'){S.stuFilter=t.value;render()}
-  else if(t.id==='rf-ex'){S.resExam=t.value;render()}
-  else if(t.id==='rf-so'){S.resSort=t.value;render()}
-});
-function keepFocus(id){
-  const el=$('#'+id),pos=el?el.selectionStart:0;
-  render();
-  const n=$('#'+id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}
-}
+    });
 
-/* ---------- boot ---------- */
-try{
-  const saved=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(saved&&saved.token&&saved.owner&&saved.repo)connectGitHub(saved,true);
-  else render();
-}catch(_){render()}
-})();
-</script>
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      if (!email || !pass) {
+        loginErr.textContent = "ইমেইল এবং পাসওয়ার্ড উভয়ই দিন।";
+        return;
+      }
+      if (email !== ADMIN_EMAIL) {
+        loginErr.textContent = "এই ইমেইলে অ্যাডমিন অনুমতি নেই।";
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        loginErr.textContent = "";
+      } catch (e) {
+        loginErr.textContent = "লগইন ব্যর্থ: ইমেইল বা পাসওয়ার্ড সঠিক নয়।";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+    document.getElementById("refreshBtn").addEventListener("click", () => loadAllData());
+
+    function loadAllData() {
+      loadPurchases();
+      loadUsers();
+    }
+
+    async function loadPurchases() {
+      const tbody = document.getElementById("purchasesBody");
+      tbody.innerHTML = "<tr><td colspan='6'>লোড হচ্ছে...</td></tr>";
+      try {
+        const snap = await getDocs(collection(db, "purchases"));
+        let pendingCount = 0;
+        let approvedCount = 0;
+        tbody.innerHTML = "";
+
+        if (snap.empty) {
+          tbody.innerHTML = "<tr><td colspan='6'>এখনো কোনো কোর্স অর্ডার পাওয়া যায়নি।</td></tr>";
+        } else {
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d.status === "approved") approvedCount++;
+            else if (!d.status || d.status === "pending") pendingCount++;
+
+            const statusClass = d.status === "approved" ? "approved" : (d.status === "rejected" ? "blocked" : "pending");
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${d.studentName || "-"}</strong><br><small>${d.studentUid || ""}</small></td>
+              <td>${d.packageName || "-"}</td>
+              <td>${d.paymentMethod || "-"}<br><small>${d.senderNumber || ""}</small></td>
+              <td>${d.transactionId || "-"}<br><small>৳${d.amount || 0}</small></td>
+              <td><span class="badge ${statusClass}">${d.status || "pending"}</span></td>
+              <td>
+                <button class="btn btn-success" data-order-id="${docSnap.id}" data-status="approved">Approve</button>
+                <button class="btn btn-danger" data-order-id="${docSnap.id}" data-status="rejected">Reject</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          tbody.querySelectorAll("button[data-order-id]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              btn.disabled = true;
+              await updateDoc(doc(db, "purchases", btn.dataset.orderId), {
+                status: btn.dataset.status
+              });
+              loadPurchases();
+            });
+          });
+        }
+
+        document.getElementById("pendingOrders").textContent = pendingCount;
+        document.getElementById("approvedOrders").textContent = approvedCount;
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan='6' style='color:#dc2626;'>লোড করা যায়নি: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadUsers() {
+      const tbody = document.getElementById("usersBody");
+      tbody.innerHTML = "<tr><td colspan='5'>লোড হচ্ছে...</td></tr>";
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        document.getElementById("totalUsers").textContent = snap.size;
+        tbody.innerHTML = "";
+
+        if (snap.empty) {
+          tbody.innerHTML = "<tr><td colspan='5'>এখনো কোনো শিক্ষার্থী রেজিস্ট্রেশন করেনি।</td></tr>";
+          return;
+        }
+
+        snap.forEach((docSnap) => {
+          const u = docSnap.data();
+          const isBlocked = u.blocked === true;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${u.name || "-"}</td>
+            <td>${u.email || "-"}</td>
+            <td><small>${docSnap.id}</small></td>
+            <td><span class="badge ${isBlocked ? "blocked" : "approved"}">${isBlocked ? "Blocked" : "Active"}</span></td>
+            <td>
+              <button class="btn ${isBlocked ? "btn-success" : "btn-danger"}" data-uid="${docSnap.id}" data-block="${!isBlocked}">
+                ${isBlocked ? "Unblock" : "Block"}
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll("button[data-uid]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            await updateDoc(doc(db, "users", btn.dataset.uid), {
+              blocked: btn.dataset.block === "true"
+            });
+            loadUsers();
+          });
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan='5' style='color:#dc2626;'>লোড করা যায়নি: ${err.message}</td></tr>`;
+      }
+    }
+  </script>
 </body>
 </html>
