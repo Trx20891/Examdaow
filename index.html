@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamDaow - রাবি ও গুচ্ছ ভর্তি প্রস্তুতি পোর্টাল</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1 class="logo">ExamDaow<span>.site</span></h1>
+      <p class="subtitle">বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি ও অনলাইন মডেল টেস্ট (২০২৬–২৭)</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="setup-panel" class="card">
+      <h2>মডেল টেস্ট শুরু করুন</h2>
+      <p>বিষয় নির্বাচন করে আপনার পরীক্ষা শুরু করুন।</p>
+      <div class="form-group">
+        <label for="subject-select">বিষয় নির্বাচন:</label>
+        <select id="subject-select">
+          <option value="all">সকল বিষয় (বাংলা, ইংরেজি ও সাধারণ জ্ঞান)</option>
+          <option value="bangla">বাংলা</option>
+          <option value="english">ইংরেজি</option>
+          <option value="gk">সাধারণ জ্ঞান</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="time-select">সময় (মিনিট):</label>
+        <select id="time-select">
+          <option value="5">৫ মিনিট</option>
+          <option value="10" selected>১০ মিনিট</option>
+          <option value="20">২০ মিনিট</option>
+        </select>
+      </div>
+      <button id="start-btn" class="btn primary">পরীক্ষা শুরু করুন</button>
+    </section>
+
+    <section id="quiz-panel" class="card hidden">
+      <div class="quiz-header">
+        <span id="question-counter">প্রশ্ন ১/১</span>
+        <span id="timer">সময় বাকি: 10:00</span>
+      </div>
+      <div id="questions-container"></div>
+      <button id="submit-btn" class="btn success">পরীক্ষা জমা দিন</button>
+    </section>
+
+    <section id="result-panel" class="card hidden">
+      <h2>ফলাফল</h2>
+      <div class="score-box">
+        <p>মোট প্রশ্ন: <strong id="res-total">0</strong></p>
+        <p>সঠিক উত্তর: <strong id="res-correct">0</strong></p>
+        <p>ভুল উত্তর: <strong id="res-wrong">0</strong></p>
+        <p>নেগেটিভ মার্কিং (০.২৫): <strong id="res-negative">0.00</strong></p>
+        <p class="final-score">প্রাপ্ত নম্বর: <strong id="res-score">0.00</strong></p>
+      </div>
+      <div id="review-container"></div>
+      <button id="restart-btn" class="btn primary">আবার পরীক্ষা দিন</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 ExamDaow.site | সর্বস্বত্ব সংরক্ষিত</p>
+    </div>
+  </footer>
+
+  <script src="assets/questions.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
