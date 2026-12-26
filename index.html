@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!--meta-->
 <title>এক্সাম দাও</title>
+<!--/meta-->
 <meta name="theme-color" content="#1a56db">
 <link id="fav" rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -245,6 +247,9 @@ body[data-view=live] #toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .bn ul{margin:2px 0 0;padding-left:18px;text-align:left;font-size:13px;line-height:1.5}
 .sg{display:grid;gap:10px}.sg>*{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:16px;padding:16px;text-decoration:none;font:700 17px var(--f-d)}
 .sg small{color:var(--mute);font:500 14px var(--f-b);white-space:nowrap}
+.fab{display:flex;align-items:center;gap:8px}.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.fab img{width:28px;height:28px;object-fit:contain}
+.fab.round{width:56px;height:56px;padding:0;justify-content:center;overflow:hidden}.fab.round img{width:56px;height:56px;object-fit:cover}
+.foot a{margin:0 6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -323,12 +328,14 @@ const authMsg=e=>{const c=(e&&e.code)||'';
   if(/disabled/.test(c))return 'অ্যাকাউন্ট বন্ধ আছে';
   return 'লগইন হয়নি। আবার চেষ্টা করুন'};
 
+function imgOk(u){return /^(https:\/\/|[\w-][\w./-]*$)/.test(u||'')}
 function applyTheme(){
   const b=/^#[0-9a-f]{6}$/i.test(CFG.brandColor||'')?CFG.brandColor:'#1a56db',r=document.documentElement.style;
   r.setProperty('--brand',b);r.setProperty('--brand-ink',inkFor(b));
   document.title=CFG.siteName||'এক্সাম পোর্টাল';
   const m=$('meta[name=theme-color]');if(m)m.content=b;
   const ch=encodeURIComponent(initial(CFG.siteName));
+  if(imgOk(CFG.favicon)){$('#fav').href=CFG.favicon;return}
   $('#fav').href='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${b}"/><text x="32" y="45" font-size="36" font-weight="700" text-anchor="middle" fill="${inkFor(b)}" font-family="sans-serif">${decodeURIComponent(ch)}</text></svg>`);
 }
 
@@ -341,7 +348,7 @@ async function boot(){
   }catch(e){ui.view='fatal';render();return}
   applyTheme();
   if(!CONFIGURED){route();return}
-  if(!window.firebase){ui.view='fatal';render();return}
+  if(!window.firebase){route();return}
   firebase.initializeApp(FBC);auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(onAuth);
 }
@@ -365,11 +372,19 @@ async function onAuth(u){
     ui.next='';route();
     flushPending();
   }catch(e){
-    console.warn(e);ui.err='লগইন করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।';
-    try{await auth.signOut()}catch(_){}
+    console.warn(e);if(seq!==authSeq)return;
+    ui.view='retry';render();
   }
 }
+let buysAt=0;
+async function refreshBuys(){
+  if(!user||Date.now()-buysAt<15000)return;
+  const sig=()=>JSON.stringify([enr.map(x=>x.courseId).sort(),pays.map(p=>p.id+p.status)]),was=sig(),uid=user.uid;
+  await loadMyBuys();
+  if(user&&user.uid===uid&&sig()!==was&&!['live','login','register','pay','me'].includes(ui.view))route();
+}
 async function loadMyBuys(){
+  buysAt=Date.now();
   const get=async c=>{try{return (await db.collection(c).where('uid','==',user.uid).get()).docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){console.warn(c,e);return []}};
   const [a,b]=await Promise.all([get('enrollments'),get('payments')]);
   enr=a;pays=b.sort((x,y)=>y.ts-x.ts);
@@ -382,14 +397,15 @@ async function loadMyRes(){
   myRes=[...pend,...server].sort((a,b)=>b.ts-a.ts);
 }
 async function doLogin(){
-  const id=normId($('#l-id').value),pw=$('#l-pw').value,eb=$('#l-err'),btn=$('#l-btn');
+  const id=normId($('#l-id').value).replace(/^\+?88(?=01)/,''),pw=$('#l-pw').value,eb=$('#l-err'),btn=$('#l-btn');
   const show=m=>{eb.textContent=m;eb.hidden=!m};
   if(!id||!pw){show('আইডি ও পাসওয়ার্ড দিন');return}
   show('');btn.disabled=true;btn.textContent='অপেক্ষা করুন…';ui.err='';
+  lsSet('xid',id);
   try{await auth.signInWithEmailAndPassword(idToEmail(id),pw)}
   catch(e){btn.disabled=false;btn.textContent='লগইন';show(authMsg(e))}
 }
-async function logout(){ui.side=false;history.replaceState(null,'','#/');try{await auth.signOut()}catch(e){}}
+async function logout(){ui.side=false;ui.view='boot';history.replaceState(null,'','#/');try{await auth.signOut()}catch(e){}}
 async function doRegister(){
   const eb=$('#r-err'),btn=$('#r-btn');
   const show=m=>{eb.textContent=m;eb.hidden=!m};
@@ -404,10 +420,18 @@ async function doRegister(){
   if(pw!==$('#r-pw2').value)return show('দুই ঘরের পাসওয়ার্ড মেলেনি');
   show('');btn.disabled=true;btn.textContent='অ্যাকাউন্ট তৈরি হচ্ছে…';registering=true;
   let cred=null;
+  const rec={name,sid,division:div,hscRoll:roll,hscReg:reg,active:true,self:true,createdAt:Date.now()};
   try{
-    cred=await auth.createUserWithEmailAndPassword(idToEmail(sid),pw);
-    await db.collection('students').doc(cred.user.uid).set({name,sid,division:div,hscRoll:roll,hscReg:reg,active:true,self:true,createdAt:Date.now()});
-    registering=false;toast('রেজিস্ট্রেশন সম্পন্ন হয়েছে');onAuth(cred.user);
+    try{cred=await auth.createUserWithEmailAndPassword(idToEmail(sid),pw)}
+    catch(e){
+      if(!/email-already/.test((e&&e.code)||''))throw e;
+      /* আগের অসম্পূর্ণ রেজিস্ট্রেশন: পাসওয়ার্ড মিললে প্রোফাইলটা এখন তৈরি হবে */
+      let old;try{old=await auth.signInWithEmailAndPassword(idToEmail(sid),pw)}catch(_){throw e}
+      if((await db.collection('students').doc(old.user.uid).get()).exists){registering=false;lsSet('xid',sid);onAuth(old.user);return}
+      cred=old;
+    }
+    await db.collection('students').doc(cred.user.uid).set(rec);
+    registering=false;lsSet('xid',sid);toast('রেজিস্ট্রেশন সম্পন্ন হয়েছে');onAuth(cred.user);
   }catch(e){
     console.warn(e);
     if(cred){try{await cred.user.delete()}catch(_){}}
@@ -445,6 +469,7 @@ async function loadLessons(id){
 
 /* ---------- routing ---------- */
 function route(){
+  if(ui.view==='retry')return;
   let h='';try{h=decodeURIComponent(location.hash.replace(/^#\/?/,''))}catch(e){}
   const i=h.indexOf('/'),v=i<0?h:h.slice(0,i);let a=i<0?'':h.slice(i+1);
   if(sess&&!sess.done){
@@ -468,7 +493,7 @@ function route(){
   render();window.scrollTo(0,0);
   if(ui.view==='result'&&!QMAP)ensureQs().then(()=>{if(ui.view==='result')render()},()=>{});
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',()=>{route();refreshBuys()});
 const defRank=()=>{const l=myRes[0],f=EXAMS.find(e=>!locked(e.id));return (l&&l.examId)||(f&&f.id)||''};
 
 /* ---------- views ---------- */
@@ -492,17 +517,20 @@ function renderSide(){
   el.innerHTML=`<div class="side" data-act="sideclose"><nav aria-label="মেন্যু">${user?`<div class="me-h" style="margin:0 0 6px"><span class="big">${esc(initial(user.name))}</span><div><b>${esc(user.name)}</b><small>আইডি: ${esc(user.sid)}</small></div></div>`:`<b style="font:800 20px var(--f-d)">${esc(CFG.siteName||'')}</b>`}
   ${L.map(l=>`<a href="#/${l[0]}" data-act="sidego">${l[1]}<span>›</span></a>`).join('')}
   ${waLink()?`<a href="${waLink()}" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ<span>›</span></a>`:''}
+  ${links().map(([u,l])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}<span>›</span></a>`).join('')}
   ${user?'<button class="btn ghost" data-act="logout">লগআউট</button>':''}</nav></div>`;
   document.documentElement.classList.add('lock');
 }
-const shell=inner=>head()+`<main class="wrap">${inner}</main>`+(waLink()&&!['login','register','pay'].includes(ui.view)?`<a class="fab" href="${waLink()}" target="_blank" rel="noopener">সাহায্য</a>`:'')+bnav();
+const CHAT='<svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
+const links=()=>[['facebook','Facebook'],['youtube','YouTube'],['telegram','Telegram']].filter(([k])=>/^https:\/\//.test(CFG[k]||'')).map(([k,l])=>[CFG[k],l]).concat(CFG.phone?[['tel:'+toEn(CFG.phone).replace(/[^\d+]/g,''),'কল করুন: '+CFG.phone]]:[]);
+const shell=inner=>head()+`<main class="wrap">${inner}</main>`+(waLink()&&!CFG.hideWa&&!['login','register','pay'].includes(ui.view)?`<a class="fab ${CFG.waLabel?'':'round'}" href="${waLink()}" target="_blank" rel="noopener" aria-label="WhatsApp-এ জিজ্ঞাসা করুন">${imgOk(CFG.waIcon)?`<img src="${esc(CFG.waIcon)}" alt="">`:CHAT}${CFG.waLabel?`<span>${esc(CFG.waLabel)}</span>`:''}</a>`:'')+bnav();
 const needLogin=msg=>`<div class="box" style="text-align:center"><p style="margin:0 0 12px">${msg}</p><div class="row2"><a class="btn pri" href="#/register">রেজিস্ট্রেশন</a><a class="btn ghost" href="#/login">লগইন</a></div></div>`;
 const divPick=cur=>`<div class="seg">${Object.entries(DIV).map(([k,l])=>`<label><input type="radio" name="div" value="${k}" ${cur===k?'checked':''}><span>${l}</span></label>`).join('')}</div>`;
-const pwBox=(id,ac)=>`<div class="pw"><input class="in" id="${id}" type="password" autocomplete="${ac}"><button type="button" data-act="pw" data-for="${id}" aria-label="দেখান">${ICON.eye}</button></div>`;
+const pwBox=(id,ac)=>`<div class="pw"><input class="in" id="${id}" name="${id}" type="password" autocomplete="${ac}"><button type="button" data-act="pw" data-for="${id}" aria-label="দেখান">${ICON.eye}</button></div>`;
 const setupNote='<div class="note">সেটআপ বাকি আছে। firebase-config.js ফাইলে Firebase কনফিগ বসান।</div>';
 function vLogin(){
   return shell(`<div class="auth"><h1>লগইন</h1>${CONFIGURED?`<form id="lf" autocomplete="on">
-    <label class="lb" for="l-id">মোবাইল নম্বর / আইডি</label><input class="in" id="l-id" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label class="lb" for="l-id">মোবাইল নম্বর / আইডি</label><input class="in" id="l-id" name="username" value="${esc(lsGet('xid',''))}" autocomplete="username" autocapitalize="none" spellcheck="false">
     <label class="lb" for="l-pw">পাসওয়ার্ড</label>${pwBox('l-pw','current-password')}
     <div class="err" id="l-err" ${ui.err?'':'hidden'}>${esc(ui.err)}</div>
     <button class="btn pri full" id="l-btn" type="submit">লগইন</button></form>
@@ -532,7 +560,7 @@ function courseCard(c){
 const cover=c=>{
   if(/^(https:\/\/|[\w-][\w./-]*$)/.test(c.image||''))return `<div class="cv img"><img src="${esc(c.image)}" alt="${esc(c.title)}"></div>`;
   const n=(c.examIds||[]).filter(exam).length,col=/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'var(--brand)';
-  return `<div class="bn" style="--bc:${col}"><b>${esc(c.banner||c.title)}</b><span class="bs">ভর্তি পরীক্ষার প্রস্তুতি</span><div class="bx"><strong>${c.soon?'শিগগিরই আসছে':bn(n)+'টি মডেল টেস্ট'}</strong><ul><li>নেগেটিভ মার্কিং</li><li>ওয়েবসাইটেই পরীক্ষা</li><li>উত্তরপত্র ও র‍্যাংক</li></ul></div></div>`;
+  return `<div class="bn" style="--bc:${col}"><b>${esc(c.banner||c.title)}</b><span class="bs">${esc(c.bannerSub||'ভর্তি পরীক্ষার প্রস্তুতি')}</span><div class="bx"><strong>${c.soon?'শিগগিরই আসছে':bn(n)+'টি মডেল টেস্ট'}</strong><ul>${(c.points&&c.points.length?c.points:['নেগেটিভ মার্কিং','ওয়েবসাইটেই পরীক্ষা','উত্তরপত্র ও র‍্যাংক']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
 };
 const priceHtml=c=>+c.price>0?`<span class="price">${taka(c.price)}${+c.oldPrice>+c.price?`<s>${taka(c.oldPrice)}</s>`:''}</span>`:'<span class="price" style="color:var(--ok)">ফ্রি</span>';
 const chips=(act,cur,list,all)=>list.length?`<div class="chips"><button class="chip ${cur?'':'on'}" data-act="${act}" data-v="">${all}</button>${list.map(([v,l])=>`<button class="chip ${cur===v?'on':''}" data-act="${act}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`:'';
@@ -552,7 +580,6 @@ function vExams(){
   if(!mine.length)return shell(`<div class="sec-h"><h2>আমার পরীক্ষা</h2></div><div class="note">আপনি এখনো কোনো ব্যাচে ভর্তি হননি। ভর্তি অনুমোদন হলে পরীক্ষা এখানে আসবে।</div>${list(myCourses())}`);
   return shell(`<div class="sec-h"><h2>আমার পরীক্ষা</h2></div>${list(mine)}`);
 }
-const imgOk=u=>/^(https:\/\/|[\w-][\w./-]*$)/.test(u||'');
 function vLanding(){
   const nq=new Set(EXAMS.flatMap(e=>e.questionIds)).size;
   const cats=[...new Set(CRS.map(c=>c.category).filter(Boolean))];
@@ -560,13 +587,13 @@ function vLanding(){
   const imgs=[CFG.heroImg1,CFG.heroImg2].filter(imgOk);
   const wa=waLink(),app=/^https:\/\//.test(CFG.appLink||'')?CFG.appLink:'';
   return shell(`<section class="land"><h1>${esc(CFG.heroTitle||'Welcome to '+(CFG.siteName||''))}</h1><h2>${esc(CFG.heroSub||'স্বপ্নের বিশ্ববিদ্যালয়ে ভর্তির প্রস্তুতি এখন আরও সহজ!')}</h2><p>${esc(CFG.heroText||'কোর্স, ক্লাস ও মডেল টেস্ট, সব এক জায়গায়। আজই প্রস্তুতি শুরু করুন।')}</p>
-  ${imgs.length?`<div class="bimg">${imgs.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`:''}<div class="cta"><a href="#/exams">পরীক্ষা দিন ›</a><a href="#/courses">কোর্স দেখুন ›</a></div></section>
-  <div class="nums">${nums.map(([n,l])=>`<div><b>${bn(n)}</b><small>${l}</small></div>`).join('')}</div>
+  ${imgs.length?`<div class="bimg">${imgs.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`:''}<div class="cta"><a href="#/exams">${esc(CFG.btnExam||'পরীক্ষা দিন')} ›</a><a href="#/courses">${esc(CFG.btnCourse||'কোর্স দেখুন')} ›</a></div></section>
+  <div class="nums" ${CFG.hideStats?'hidden':''}>${nums.map(([n,l])=>`<div><b>${bn(n)}</b><small>${l}</small></div>`).join('')}</div>
   ${app?`<a class="app" href="${esc(app)}" target="_blank" rel="noopener"><span>Android অ্যাপ ডাউনলোড করুন</span><span>⬇</span></a>`:''}
-  ${cats.length?`<h2 class="mid">কোর্স ক্যাটাগরি</h2><div class="cats">${cats.map(c=>`<button data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
-  ${CRS.length?`<h2 class="mid">জনপ্রিয় কোর্সসমূহ</h2><div class="cg">${[...CRS].sort((a,b)=>(b.isNew?1:0)-(a.isNew?1:0)).slice(0,8).map(courseCard).join('')}</div><p style="text-align:center"><a class="btn ghost" href="#/courses">সব কোর্স দেখুন</a></p>`:''}
-  ${noticeList()}
-  <footer class="foot"><b>${esc(CFG.siteName||'')}</b><br>${esc(CFG.tagline||'')}${wa?`<br><a href="${wa}" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ করুন</a>`:''}</footer>`);
+  ${cats.length&&!CFG.hideCats?`<h2 class="mid">${esc(CFG.catHead||'কোর্স ক্যাটাগরি')}</h2><div class="cats">${cats.map(c=>`<button data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+  ${CRS.length?`<h2 class="mid">${esc(CFG.courseHead||'জনপ্রিয় কোর্সসমূহ')}</h2><div class="cg">${[...CRS].sort((a,b)=>(b.isNew?1:0)-(a.isNew?1:0)).slice(0,8).map(courseCard).join('')}</div><p style="text-align:center"><a class="btn ghost" href="#/courses">সব কোর্স দেখুন</a></p>`:''}
+  ${CFG.hideNotices?'':noticeList()}
+  <footer class="foot"><b>${esc(CFG.siteName||'')}</b><br>${esc(CFG.footerText||CFG.tagline||'')}${links().length?'<br>'+links().map(([u,l])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(''):''}${wa?`<br><a href="${wa}" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ করুন</a>`:''}</footer>`);
 }
 function vHome(){
   if(!user)return vLanding();
@@ -700,6 +727,7 @@ const cntText=()=>'উত্তর '+bn(Object.keys(sess.ans).length)+'/'+bn(ses
 function render(){
   const v=ui.view,app=$('#app');document.body.dataset.view=v;
   app.innerHTML=v==='boot'?'<div class="boot"><i class="sp"></i></div>'
+   :v==='retry'?'<div class="boot">তথ্য লোড হয়নি। আপনি লগইন অবস্থাতেই আছেন।<br>ইন্টারনেট দেখে আবার চেষ্টা করুন।<br><br><button class="btn pri" onclick="location.reload()">আবার চেষ্টা</button><br><br><button class="btn ghost" data-act="logout">লগআউট</button></div>'
    :v==='fatal'?'<div class="boot">লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।<br><br><button class="btn pri" onclick="location.reload()">আবার চেষ্টা</button></div>'
    :({login:vLogin,register:vRegister,home:vHome,courses:vCourses,exams:vExams,course:vCourse,pay:vPay,hist:vHist,me:vMe,rank:vRank,result:vResult,live:vLive}[v]||vHome)();
   renderSide();renderModal();
@@ -877,6 +905,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='rk-sel')location.hash='#/rank/'+encodeURIComponent(e.target.value)});
 document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&(!sess||sess.done)){buysAt=0;refreshBuys()}
   if(!sess||sess.done)return;
   if(document.hidden)sess.hid=Date.now();
   else if(sess.hid){sess.leaves=(sess.leaves||0)+1;sess.hid=0;saveSess();toast('পরীক্ষার পেজ ছেড়েছেন — '+bn(sess.leaves)+' বার');tick()}
