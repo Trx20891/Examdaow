@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>অ্যাডমিন</title>
+<title>Admin</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1a56db">
 <link id="fav" rel="icon" href="data:,">
@@ -192,6 +192,12 @@ async function saveAll(){
   if(!GH.token){ui.page='settings';render();note('আগে GitHub কানেক্ট করুন','err');return}
   const btn=$('[data-act=save]');if(btn)btn.disabled=true;
   try{
+    try{ /* আসল ভর্তি ও শিক্ষার্থী সংখ্যা সাইটে দেখানোর জন্য */
+      const [en,st]=await Promise.all([db.collection('enrollments').get(),db.collection('students').get()]);
+      const n={};en.docs.forEach(d=>{const c=d.data().courseId;n[c]=(n[c]||0)+1});
+      CR.forEach(c=>{if((c.enrolled||0)!==(n[c.id]||0)){c.enrolled=n[c.id]||0;dirty.c=true}});
+      if(CFG.studentCount!==st.docs.length){CFG.studentCount=st.docs.length;dirty.cfg=true}
+    }catch(e){console.warn(e)}
     if(dirty.q||dirty.e||dirty.c){CFG.dataVer=Date.now();dirty.cfg=true}
     if(dirty.q){await ghPut('questions.json',lines(QS));dirty.q=false}
     if(dirty.e){await ghPut('exams.json',lines(EX));dirty.e=false}
@@ -367,6 +373,8 @@ const PG={
   <div class="fld"><label>ছোট লেখা (নামের নিচে)</label><input class="in" data-cfg="tagline" value="${esc(CFG.tagline||'')}"></div>
   <div class="g2"><div class="fld"><label>মূল রং</label><div class="addrow" style="margin:0"><input type="color" id="bc" value="${esc(CFG.brandColor||'#1a56db')}"><input class="in" data-cfg="brandColor" id="bch" value="${esc(CFG.brandColor||'#1a56db')}"></div></div>
   <div class="fld"><label>WhatsApp নম্বর <span class="hint">(পাসওয়ার্ড ভুললে এখানে মেসেজ)</span></label><input class="in" data-cfg="whatsapp" inputmode="tel" value="${esc(CFG.whatsapp||'')}" placeholder="01XXXXXXXXX"></div></div></div>
+  <div class="card"><h2>হোম পেজ ব্যানার</h2><p class="hint" style="margin:0">লগইন ছাড়া যে হোম পেজ দেখা যায়। ফাঁকা রাখলে ডিফল্ট লেখা থাকবে।</p>
+  ${[['heroTitle','বড় শিরোনাম'],['heroSub','হলুদ লাইন'],['heroText','বিস্তারিত লেখা'],['heroImg1','ব্যানার ছবি ১ (ফাইলের নাম বা https লিংক)'],['heroImg2','ব্যানার ছবি ২'],['appLink','Android অ্যাপের লিংক (না থাকলে ফাঁকা)']].map(([k,l])=>`<div class="fld"><label>${l}</label><input class="in" data-cfg="${k}" value="${esc(CFG[k]||'')}"></div>`).join('')}</div>
   <div class="card"><h2>পেমেন্ট নম্বর (পার্সোনাল)</h2><p class="hint" style="margin:0">যে নম্বর ফাঁকা থাকবে সেই পদ্ধতি সাইটে দেখাবে না।</p><div class="g3">${Object.entries(METHODS).map(([k,l])=>`<div class="fld"><label>${l}</label><input class="in" data-pay="${k}" inputmode="tel" value="${esc((CFG.payment||{})[k]||'')}" placeholder="01XXXXXXXXX"></div>`).join('')}</div></div>
   <div class="card"><h2>GitHub কানেকশন</h2><p class="hint" style="margin:0 0 6px">প্রশ্ন, টেস্ট, নোটিশ ও সেটিংস সেভ করতে লাগবে। টোকেন শুধু এই ব্রাউজারে থাকে।</p>
   <div class="g3"><div class="fld"><label>Username</label><input class="in" id="g-o" value="${esc(GH.owner||'')}" autocapitalize="none"></div><div class="fld"><label>Repository</label><input class="in" id="g-r" value="${esc(GH.repo||'')}" autocapitalize="none"></div><div class="fld"><label>Branch</label><input class="in" id="g-b" value="${esc(GH.branch||'main')}" autocapitalize="none"></div></div>
@@ -437,6 +445,8 @@ function drCourse(d){
   <div class="fld"><label>ইউনিভার্সিটি / ক্যাটাগরি</label><input class="in" id="c-cat" list="dl-c" value="${esc(c.category||'')}" placeholder="রাবি, চবি, ঢাবি, গুচ্ছ…"><datalist id="dl-c">${cats.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
   <div class="g2"><div class="fld"><label>ফি (০ = ফ্রি)</label><input class="in" id="c-price" type="number" min="0" value="${+c.price||0}"></div><div class="fld"><label>আগের দাম (ঐচ্ছিক)</label><input class="in" id="c-old" type="number" min="0" value="${esc(c.oldPrice||'')}"></div></div>
   <div class="fld"><label>ছবি <span class="hint">(ঐচ্ছিক: রিপোজিটরিতে আপলোড করা ফাইলের নাম বা https লিংক)</span></label><input class="in" id="c-img" value="${esc(c.image||'')}" autocapitalize="none"></div>
+  <div class="fld"><label>ট্যাগ <span class="hint">(কমা দিয়ে: ২০ সেট মডেল টেস্ট, নেগেটিভ মার্কিং)</span></label><input class="in" id="c-tags" value="${esc((c.tags||[]).join(', '))}"></div>
+  <label class="chk"><input type="checkbox" id="c-new" ${c.isNew?'checked':''}> "নতুন কোর্স" ব্যাজ দেখাও</label>
   <div class="fld"><label>বিস্তারিত</label><textarea class="in" id="c-desc" rows="5">${esc(c.desc||'')}</textarea></div>
   <div class="fld"><span class="lbl">কোন বিভাগের জন্য</span>${groupChecks(c.groups)}</div>
   <div class="fld"><label>ক্লাস <span class="hint">প্রতি লাইনে: শিরোনাম | ভিডিও বা ফাইলের https লিংক</span></label><textarea class="in" id="c-les" rows="5" disabled placeholder="লোড হচ্ছে…"></textarea></div>
@@ -632,7 +642,7 @@ async function onClick(e){
     }
     if(badLine){dst('লিংক https:// দিয়ে শুরু হতে হবে: '+badLine);break}
     const old=dr.i>=0?CR[dr.i]:null,id=old?old.id:'c'+Date.now().toString(36);
-    const obj={id,title,category:g('#c-cat'),price,oldPrice:+g('#c-old')||0,image:g('#c-img'),desc:g('#c-desc'),groups:pickedGroups(),examIds:[...document.querySelectorAll('.cex:checked')].map(x=>x.value),published:$('#c-pub').checked};
+    const obj={id,title,category:g('#c-cat'),price,oldPrice:+g('#c-old')||0,image:g('#c-img'),desc:g('#c-desc'),groups:pickedGroups(),examIds:[...document.querySelectorAll('.cex:checked')].map(x=>x.value),published:$('#c-pub').checked,isNew:$('#c-new').checked,tags:g('#c-tags').split(/[,،]/).map(x=>x.trim()).filter(Boolean),enrolled:(old&&old.enrolled)||0};
     t.disabled=true;
     try{if(dr.lessonsOk)await db.collection('lessons').doc(id).set({items,free:price===0})}
     catch(er){t.disabled=false;dst('ক্লাস সেভ হয়নি: '+(er.code||er.message));break}
