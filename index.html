@@ -219,6 +219,25 @@ body[data-view=live] #toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .side nav{width:min(84%,340px);height:100%;overflow:auto;background:#fff;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
 .side nav>a{border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:700;text-decoration:none;display:flex;justify-content:space-between}
 .fab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:25;background:#0F8A5F;color:#fff;border-radius:999px;padding:11px 18px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)}
+.land{margin:0 -16px;padding:28px 18px 24px;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--brand) 80%,#000),#071633 75%)}
+@media(min-width:720px){.land{margin:16px 0 0;border-radius:24px}}
+.land h1{font-size:25px;font-weight:800;text-transform:uppercase}.land h2{font-size:19px;font-weight:700;margin-top:10px;color:#FFD54A}.land p{margin:8px auto 0;max-width:560px;opacity:.93}
+.bimg{display:flex;justify-content:center;gap:12px;margin-top:18px}.bimg img{flex:1;min-width:0;max-width:260px;max-height:240px;object-fit:contain;border-radius:14px}
+.cta{display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap}.cta a{border-radius:999px;padding:11px 24px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4f46e5,#2563eb)}.cta a+a{background:linear-gradient(135deg,#f43f5e,#fb923c)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}@media(min-width:720px){.nums{grid-template-columns:repeat(4,1fr)}}
+.nums div{border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 4px 14px rgba(14,22,48,.06)}.nums b{display:block;font:800 22px var(--f-d);color:var(--brand)}.nums small{color:var(--mute)}
+.app{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0F8A5F;color:#fff;border-radius:16px;padding:14px 16px;font-weight:700;text-decoration:none}
+.mid{text-align:center;font-size:21px;font-weight:800;margin:22px 0 12px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:720px){.cats{grid-template-columns:repeat(4,1fr)}}
+.cats button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 8px;font-weight:700;box-shadow:0 4px 14px rgba(14,22,48,.06)}
+.cw{position:relative;display:flex;flex-direction:column;padding-top:12px}.cw .cc{flex:1;box-shadow:0 8px 24px rgba(14,22,48,.08)}
+.newb{position:absolute;top:0;left:50%;translate:-50% 0;z-index:1;white-space:nowrap;background:linear-gradient(90deg,#db2777,#7c3aed);color:#fff;border-radius:999px;padding:1px 14px;font-weight:700;font-size:13px}
+.ct{font:800 19px/1.35 var(--f-d)}.prow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.off{background:#FDECE8;color:var(--bad);border-radius:999px;padding:2px 12px;font-weight:700;font-size:13.5px}
+.enr{background:var(--soft);border-radius:12px;padding:7px 12px;font-weight:600}
+.more{display:block;text-align:center;border-radius:999px;padding:12px;font-weight:800;background:linear-gradient(135deg,#FBBF24,#F59E0B);color:#1f1400}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:13px}
+.foot{text-align:center;color:var(--mute);border-top:1px solid var(--line);margin-top:26px;padding:18px 0 8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -498,7 +517,8 @@ const notices=()=>(CFG.notices||[]).map((n,i)=>({n,i})).sort((a,b)=>(b.n.pinned?
 const noticeList=()=>{const l=notices().slice(0,3);return l.length?`<div class="sec-h"><h2>নোটিশ</h2></div>`+l.map(({n,i})=>`<button class="ncard" data-act="notice" data-i="${i}">${n.pinned?'<span class="stat sk">📌 পিনড</span> ':''}<small>${esc(n.date||'')}</small><b>${esc(n.title)}</b><p>${esc(n.body||'')}</p></button>`).join(''):''};
 function courseCard(c){
   const state=user&&+c.price>0&&enrolled(c.id)?'<span class="stat ok">ভর্তি আছেন</span>':user&&pendingFor(c.id)?'<span class="stat sk">পেমেন্ট যাচাই হচ্ছে</span>':'';
-  return `<a class="cc" href="#/course/${encodeURIComponent(c.id)}">${cover(c)}<div class="cb">${c.category?`<span class="xs">${esc(c.category)}</span>`:''}<b class="xt">${esc(c.title)}</b><div>${priceHtml(c)}</div>${state}<span class="btn pri full">বিস্তারিত দেখুন</span></div></a>`;
+  const off=+c.price>0&&+c.oldPrice>+c.price?Math.round((1-c.price/c.oldPrice)*100):0;
+  return `<article class="cw">${c.isNew?'<span class="newb">⚡ নতুন কোর্স</span>':''}<a class="cc" href="#/course/${encodeURIComponent(c.id)}">${cover(c)}<div class="cb"><b class="ct">${esc(c.title)}</b>${c.category?`<span class="xm">📂 ${esc(c.category)}</span>`:''}<div class="prow"><span>${priceHtml(c)}</span>${off?`<span class="off">${bn(off)}% ছাড়</span>`:''}</div>${+c.enrolled>0?`<div class="enr">👥 ${bn(c.enrolled)} জন ভর্তি</div>`:''}${state}<span class="more">→ বিস্তারিত দেখুন</span>${c.tags&&c.tags.length?`<div class="tags">${c.tags.map((t,i)=>`<span style="background:${PAL[i%PAL.length]}">${esc(t)}</span>`).join('')}</div>`:''}</div></a></article>`;
 }
 const cover=c=>/^(https:\/\/|[\w-][\w./-]*$)/.test(c.image||'')?`<div class="cv img"><img src="${esc(c.image)}" alt="${esc(c.title)}"></div>`:`<div class="cv">${esc(c.title)}</div>`;
 const priceHtml=c=>+c.price>0?`<span class="price">${taka(c.price)}${+c.oldPrice>+c.price?`<s>${taka(c.oldPrice)}</s>`:''}</span>`:'<span class="price" style="color:var(--ok)">ফ্রি</span>';
@@ -517,12 +537,29 @@ function vExams(){
   const l=all.filter(e=>(!ui.uni||e.uni===ui.uni)&&(!ui.subj||e.subject===ui.subj));
   return shell(`<div class="sec-h"><h2>পরীক্ষা</h2><small>${user?bn(all.filter(e=>attempts(e.id)).length)+'/'+bn(all.length)+' সম্পন্ন':bn(all.length)+'টি'}</small></div>${grpChips()}${unis(all).length>1?chips('uni',ui.uni,unis(all),'সব ইউনিভার্সিটি'):''}${chips('subj',ui.subj,subs,'সব বিষয়')}${l.length?examGrid(l):'<div class="empty">কোনো পরীক্ষা নেই</div>'}`);
 }
+const imgOk=u=>/^(https:\/\/|[\w-][\w./-]*$)/.test(u||'');
+function vLanding(){
+  const nq=new Set(EXAMS.flatMap(e=>e.questionIds)).size;
+  const cats=[...new Set([...CRS.map(c=>c.category),...EXAMS.map(e=>e.uni)].filter(Boolean))];
+  const nums=[[CFG.studentCount,'শিক্ষার্থী'],[subjects().filter(s=>s!=='সকল বিষয়').length,'বিষয়'],[EXAMS.length,'মডেল টেস্ট'],[nq,'প্রশ্ন']].filter(x=>+x[0]>0);
+  const imgs=[CFG.heroImg1,CFG.heroImg2].filter(imgOk);
+  const wa=waLink(),app=/^https:\/\//.test(CFG.appLink||'')?CFG.appLink:'';
+  return shell(`<section class="land"><h1>${esc(CFG.heroTitle||'Welcome to '+(CFG.siteName||''))}</h1><h2>${esc(CFG.heroSub||'স্বপ্নের বিশ্ববিদ্যালয়ে ভর্তির প্রস্তুতি এখন আরও সহজ!')}</h2><p>${esc(CFG.heroText||'কোর্স, ক্লাস ও মডেল টেস্ট, সব এক জায়গায়। আজই প্রস্তুতি শুরু করুন।')}</p>
+  ${imgs.length?`<div class="bimg">${imgs.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`:''}<div class="cta"><a href="#/exams">পরীক্ষা দিন ›</a><a href="#/courses">কোর্স দেখুন ›</a></div></section>
+  <div class="nums">${nums.map(([n,l])=>`<div><b>${bn(n)}</b><small>${l}</small></div>`).join('')}</div>
+  ${app?`<a class="app" href="${esc(app)}" target="_blank" rel="noopener"><span>Android অ্যাপ ডাউনলোড করুন</span><span>⬇</span></a>`:''}
+  ${cats.length?`<h2 class="mid">কোর্স ক্যাটাগরি</h2><div class="cats">${cats.map(c=>`<button data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+  ${CRS.length?`<h2 class="mid">জনপ্রিয় কোর্সসমূহ</h2><div class="cg">${[...CRS].sort((a,b)=>(b.isNew?1:0)-(a.isNew?1:0)).slice(0,8).map(courseCard).join('')}</div><p style="text-align:center"><a class="btn ghost" href="#/courses">সব কোর্স দেখুন</a></p>`:''}
+  <h2 class="mid">মডেল টেস্ট</h2>${examGrid(EXAMS.slice(0,4))}<p style="text-align:center"><a class="btn ghost" href="#/exams">সব পরীক্ষা দেখুন</a></p>
+  ${noticeList()}
+  <footer class="foot"><b>${esc(CFG.siteName||'')}</b><br>${esc(CFG.tagline||'')}${wa?`<br><a href="${wa}" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ করুন</a>`:''}</footer>`);
+}
 function vHome(){
+  if(!user)return vLanding();
   const cl=myCourses(),el=myExams();
   const more=(to,t)=>`<a href="#/${to}" style="color:var(--brand);font-weight:700;text-decoration:none">${t} ›</a>`;
   const open=`${cl.length?`<div class="sec-h"><h2>কোর্স</h2>${more('courses','সব কোর্স')}</div><div class="cg">${cl.slice(0,4).map(courseCard).join('')}</div>`:''}
   <div class="sec-h"><h2>মডেল টেস্ট</h2>${more('exams','সব পরীক্ষা')}</div>${el.length?examGrid(el.slice(0,4)):'<div class="empty">কোনো পরীক্ষা নেই</div>'}`;
-  if(!user)return shell(`<div class="hero"><h1>বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি নিন</h1><p>কোর্স, ক্লাস আর মডেল টেস্ট ঘুরে দেখুন। পরীক্ষা দিতে বা ভর্তি হতে একটি অ্যাকাউন্ট লাগবে।</p><div class="row2"><a class="btn" href="#/register">রেজিস্ট্রেশন</a><a class="btn ghost" href="#/login">লগইন</a></div></div>${grpChips()}${noticeList()}${open}`);
   const n=myRes.length,avg=n?Math.round(myRes.reduce((s,r)=>s+Math.max(0,r.score/(r.fullMark||1)*100),0)/n):0;
   const mine=CRS.filter(c=>enrolled(c.id)),pend=pays.filter(p=>p.status==='pending').length;
   const tile=(to,c,l,v)=>`<a class="tl" href="#/${to}" style="--c:${c}"><span>${l}</span><b>${v}</b></a>`;
@@ -786,6 +823,7 @@ document.addEventListener('click',e=>{
     case 'pw':{const i=$('#'+d.for);i.type=i.type==='password'?'text':'password';break}
     case 'subj':ui.subj=d.v;render();break;
     case 'uni':ui.uni=d.v;render();break;
+    case 'cat':ui.uni=d.v;ui.grp='';ui.subj='';location.hash=CRS.some(c=>c.category===d.v)?'#/courses':'#/exams';break;
     case 'grp':ui.grp=d.v;ui.subj='';ui.uni='';render();break;
     case 'side':ui.side=true;renderSide();break;
     case 'sideclose':if(e.target===t){ui.side=false;renderSide()}break;
