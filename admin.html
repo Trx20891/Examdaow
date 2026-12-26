@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>অ্যাডমিন</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1a56db">
+<link id="fav" rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F3F5FA;--card:#fff;--ink:#0F172A;--mute:#5B6579;--line:#E3E7EF;--brand:#1a56db;--brand-ink:#fff;--soft:#EAF0FF;--ok:#12805C;--warn:#FFF4D6;--warn-ink:#6B4A00;--bad:#C0301C;--shadow:0 18px 50px rgba(15,23,42,.2);--f:'Hind Siliguri',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html.lock,html.lock body{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.25}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;font-weight:600;text-decoration:none;color:var(--ink);transition:box-shadow .15s}
+.btn:hover{box-shadow:0 4px 14px rgba(15,23,42,.1)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.bad{color:var(--bad);border-color:#F1C5BD}
+.btn.full{display:flex;width:100%}
+.btn.sm{padding:5px 11px;font-size:13.5px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:default;box-shadow:none}
+.fld{margin:12px 0}
+.fld>label,.lbl{display:block;font-weight:600;margin-bottom:5px}
+.hint{color:var(--mute);font-size:13.5px}
+.in{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;min-height:42px}
+.in:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(26,86,219,.14)}
+textarea.in{resize:vertical;min-height:80px}
+.g2,.g3{display:grid;gap:0 14px}
+@media(min-width:620px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:0}
+.chk input{width:18px;height:18px;accent-color:var(--brand);flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.card h2{font-size:17px;margin-bottom:6px}
+.status{border-radius:10px;padding:10px 13px;margin:12px 0;font-weight:600}
+.status.ok{background:#E3F6EE;color:var(--ok)}
+.status.err{background:#FDECE8;color:#8A2413}
+.status.info{background:var(--soft);color:var(--brand)}
+.note{background:var(--warn);color:var(--warn-ink);border-radius:10px;padding:10px 13px;margin:12px 0}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--brand);margin:2px 4px 2px 0}
+.chip.w{background:var(--warn);color:var(--warn-ink)}
+.code{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.login{max-width:420px;margin:0 auto;padding-top:48px;padding-bottom:40px}
+.login h1{font-size:26px}
+.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.in-bar{display:flex;align-items:center;gap:10px;min-height:58px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.t{font-size:17px}
+.sp{flex:1}
+.dirty{background:var(--warn);color:var(--warn-ink);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
+.body{max-width:1180px;margin:0 auto}
+.nav{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:4px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;border:0;background:none;padding:9px 14px;border-radius:10px;font-weight:600;color:var(--mute);text-align:left}
+.nav button.on{background:var(--soft);color:var(--brand)}
+@media(min-width:900px){.body{display:grid;grid-template-columns:200px 1fr;gap:26px}.nav{flex-direction:column;position:sticky;top:76px;align-self:start;padding-top:18px}}
+main{padding-bottom:70px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{font-size:28px;display:block;line-height:1.1}
+.stat span{color:var(--mute);font-size:13.5px}
+.tb{display:grid;gap:10px;margin:14px 0}
+@media(min-width:700px){.tb{grid-template-columns:1fr 200px auto auto}.tb.two{grid-template-columns:1fr auto auto}}
+.pi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.pi .pm{flex:1;min-width:0}
+.pi .pm b{display:block;line-height:1.35}
+.pi .pm small{color:var(--mute)}
+.pi .qtx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pi .acts{display:flex;gap:6px;flex:none}
+.pi.off{opacity:.6}
+.av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-weight:700}
+.qa{display:flex;gap:10px;flex-wrap:wrap}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.rr:first-child{border-top:0}
+.rr .rm small{display:block;color:var(--mute)}
+.rr .rs{text-align:right;font-size:17px}
+.rr .rs small{color:var(--mute)}
+.rr .rd{grid-column:1/-1;color:var(--mute);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pg{display:flex;gap:10px;align-items:center;justify-content:center;margin:14px 0}
+.dov{position:fixed;inset:0;z-index:60;background:rgba(10,16,32,.5);display:flex;justify-content:flex-end;animation:fade .2s both}
+.drawer{background:#fff;width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;box-shadow:var(--shadow);animation:slide .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fade{from{opacity:0}}
+@keyframes slide{from{translate:40px 0;opacity:.3}}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+.dh b{font-size:17px}
+.dh .x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);font-size:22px;line-height:1}
+.db{flex:1;overflow:auto;padding:6px 16px 24px;overscroll-behavior:contain}
+.df{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.sec{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}
+.sec:first-child{border-top:0;margin-top:6px}
+.sec h3{font-size:15px;margin:10px 0 6px}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow .in{flex:1;min-width:0}
+.kv{display:flex;align-items:center;gap:10px;margin:6px 0}
+.kv span{color:var(--mute);min-width:80px}
+.cred{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0;white-space:pre-line;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.orow{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.orow b{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center}
+input[type=color]{width:44px;height:42px;padding:2px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));translate:-50% 0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;z-index:90;font-weight:600;max-width:90vw;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="drawer"></div>
+<div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BN='০১২৩৪৫৬৭৮৯';
+const toEn=s=>String(s).replace(/[০-৯]/g,d=>BN.indexOf(d));
+const lsGet=(s,k)=>{try{const v=s.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
+const AC=window.APP_CONFIG||{},FBC=AC.firebase||{};
+const CONFIGURED=!!(FBC.apiKey&&FBC.projectId);
+const normId=s=>toEn(String(s||'')).trim().toLowerCase().replace(/\s+/g,'');
+const idToEmail=id=>normId(id)+'@'+(AC.emailDomain||'students.examdaow.site');
+const fmt=ts=>{try{return new Date(ts).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})}catch(e){return new Date(ts).toLocaleString()}};
+const genPass=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789';let s='';const a=new Uint32Array(6);crypto.getRandomValues(a);a.forEach(n=>s+=c[n%c.length]);return s};
+const lines=a=>'[\n'+a.map(x=>JSON.stringify(x)).join(',\n')+'\n]\n';
+function b64enc(s){const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin)}
+function b64dec(s){const bin=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},3000)}
+function note(msg,type){const el=$('#st');if(el){el.className='status '+(type||'info');el.textContent=msg;el.hidden=!msg}else toast(msg)}
+
+let auth=null,db=null,admin=null,loginErr='';
+const DIV={sci:'বিজ্ঞান',hum:'মানবিক',bus:'ব্যবসায় শিক্ষা'};
+const METHODS={bkash:'বিকাশ',nagad:'নগদ',rocket:'রকেট'};
+let CFG={notices:[]},QS=[],EX=[],CR=[],payments=null;
+const dirty={cfg:false,q:false,e:false,c:false},SHA={};
+let students=null,results=null,resMore=false;
+let GH=Object.assign({owner:'',repo:'',branch:'main',token:'',remember:true},(()=>{
+  const s=lsGet(localStorage,'exadm1')||lsGet(sessionStorage,'exadm1');if(s)return s;
+  const h=location.hostname,p=location.pathname.split('/').filter(Boolean);
+  if(/\.github\.io$/.test(h)){const o=h.split('.')[0];const rp=p[0]&&!/\.html?$/.test(p[0])?p[0]:o+'.github.io';return{owner:o,repo:rp}}
+  return{}})());
+const ui={page:'dash',drawer:null,qp:0,sq:'',ss:'',rsq:'',rex:'',qsub:'',sdiv:'',rdiv:'',pst:'pending',view:'boot',created:null,busy:false};
+const anyDirty=()=>dirty.cfg||dirty.q||dirty.e||dirty.c;
+const PAGES=[['dash','ড্যাশবোর্ড'],['students','স্টুডেন্ট'],['payments','পেমেন্ট'],['courses','কোর্স'],['results','ফলাফল'],['questions','প্রশ্ন'],['exams','মডেল টেস্ট'],['notices','নোটিশ'],['settings','সেটিংস']];
+
+/* ---------- site content (read) ---------- */
+async function loadSite(){
+  const g=async f=>{const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(f);return r.json()};
+  try{[CFG,QS,EX]=await Promise.all([g('config.json'),g('questions.json'),g('exams.json')])}
+  catch(e){note('সাইটের ডেটা ফাইল (config/questions/exams .json) লোড হয়নি। ফাইলগুলো আপলোড হয়েছে কিনা দেখুন।','err')}
+  try{CR=await g('courses.json')}catch(e){CR=[]}
+  CFG.notices=CFG.notices||[];
+  document.title=(CFG.siteName||'')+' · অ্যাডমিন';
+}
+/* ---------- GitHub ---------- */
+async function gh(path,opt={}){
+  const r=await fetch('https://api.github.com/repos/'+encodeURIComponent(GH.owner)+'/'+encodeURIComponent(GH.repo)+path,{method:opt.method||'GET',headers:Object.assign({Authorization:'Bearer '+GH.token,Accept:opt.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
+  if(!r.ok){const e=new Error('gh');e.status=r.status;try{e.detail=(await r.json()).message}catch(_){}throw e}
+  return opt.raw?r.text():r.json();
+}
+const ghErr=e=>e.status===401?'টোকেন ভুল বা মেয়াদ শেষ। নতুন টোকেন বানান।':e.status===403?'এই টোকেন দিয়ে লেখা যাবে না। টোকেনে Contents → Read and write দিন।':e.status===404?'রিপোজিটরি বা ফাইল পাওয়া যায়নি। Username/Repo নাম দেখুন।':(e.detail||e.message||'GitHub এরর');
+async function ghGet(f){
+  const q='/contents/'+f+'?ref='+encodeURIComponent(GH.branch),j=await gh(q);SHA[f]=j.sha;
+  return JSON.parse(j.content?b64dec(j.content):await gh(q,{raw:true}));
+}
+async function ghPut(f,text){
+  const body={message:'Update '+f+' (admin)',content:b64enc(text),branch:GH.branch};
+  if(SHA[f]===undefined){try{await ghGet(f)}catch(e){if(e.status!==404)throw e;SHA[f]=null}}
+  if(SHA[f])body.sha=SHA[f];
+  const send=()=>gh('/contents/'+f,{method:'PUT',body});
+  let out;
+  try{out=await send()}catch(e){
+    if(e.status===409||e.status===422){try{await ghGet(f);body.sha=SHA[f];out=await send()}catch(e2){throw e2}}else throw e}
+  SHA[f]=out.content.sha;
+}
+async function ghLoadAll(){
+  const [c,q,e]=[await ghGet('config.json'),await ghGet('questions.json'),await ghGet('exams.json')];
+  let cr=[];try{cr=await ghGet('courses.json')}catch(x){if(x.status!==404)throw x;SHA['courses.json']=null}
+  CFG=c;CFG.notices=CFG.notices||[];QS=q;EX=e;CR=cr;dirty.cfg=dirty.q=dirty.e=dirty.c=false;
+}
+function saveGh(){const s=GH.remember?localStorage:sessionStorage,o=GH.remember?sessionStorage:localStorage;try{o.removeItem('exadm1');s.setItem('exadm1',JSON.stringify(GH))}catch(e){}}
+async function saveAll(){
+  if(!GH.token){ui.page='settings';render();note('আগে GitHub কানেক্ট করুন','err');return}
+  const btn=$('[data-act=save]');if(btn)btn.disabled=true;
+  try{
+    if(dirty.q||dirty.e||dirty.c){CFG.dataVer=Date.now();dirty.cfg=true}
+    if(dirty.q){await ghPut('questions.json',lines(QS));dirty.q=false}
+    if(dirty.e){await ghPut('exams.json',lines(EX));dirty.e=false}
+    if(dirty.c){await ghPut('courses.json',lines(CR));dirty.c=false}
+    if(dirty.cfg){await ghPut('config.json',JSON.stringify(CFG,null,2)+'\n');dirty.cfg=false}
+    toast('সেভ হয়েছে। ১–২ মিনিটের মধ্যে সাইটে দেখা যাবে');
+  }catch(e){note(ghErr(e),'err')}
+  refreshTop();
+}
+
+/* ---------- students (Firebase) ---------- */
+async function secApp(){const app=firebase.initializeApp(FBC,'sec'+Date.now()+Math.random().toString(36).slice(2,6)),a=app.auth();try{await a.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}return{app,a}}
+async function withSec(fn){const{app,a}=await secApp();try{return await fn(a)}finally{try{await a.signOut()}catch(e){}try{await app.delete()}catch(e){}}}
+async function loadStudents(){
+  const s=await db.collection('students').get();
+  students=s.docs.map(d=>Object.assign({uid:d.id},d.data())).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+}
+function validSid(s){return /^[a-z0-9._-]{3,30}$/.test(s)}
+const divCode=t=>{t=String(t||'').trim().toLowerCase();return DIV[t]?t:/বিজ্ঞান|sci/.test(t)?'sci':/মানবিক|hum|arts/.test(t)?'hum':/ব্যবসা|bus|comm/.test(t)?'bus':''};
+async function createStudent(name,sidRaw,pass,division){
+  const sid=normId(sidRaw);name=name.trim();
+  if(!name)throw new Error('নাম দিন');
+  if(!validSid(sid))throw new Error('আইডি ৩–৩০ অক্ষর হবে (ইংরেজি অক্ষর, সংখ্যা, . _ - চলবে)');
+  if(pass.length<6)throw new Error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');
+  if((students||[]).some(s=>s.sid===sid))throw new Error('এই আইডি আগে থেকেই আছে');
+  const email=idToEmail(sid);let uid;
+  try{uid=await withSec(async a=>(await a.createUserWithEmailAndPassword(email,pass)).user.uid)}
+  catch(e){
+    if(e.code==='auth/email-already-in-use'){
+      try{uid=await withSec(async a=>(await a.signInWithEmailAndPassword(email,pass)).user.uid)}
+      catch(_){throw new Error('এই আইডি আগে ব্যবহার হয়েছে (পুরনো পাসওয়ার্ড মেলেনি)। অন্য আইডি দিন।')}
+    }else if(e.code==='auth/weak-password')throw new Error('পাসওয়ার্ড দুর্বল। কমপক্ষে ৬ অক্ষর দিন।');
+    else if(e.code==='auth/operation-not-allowed')throw new Error('Firebase-এ Email/Password লগইন চালু করা হয়নি।');
+    else if(e.code==='auth/too-many-requests')throw new Error('অনেক বেশি অনুরোধ। কিছুক্ষণ পরে চেষ্টা করুন।');
+    else throw e}
+  const rec={name,sid,division:division||'',active:true,createdAt:Date.now()};
+  const b=db.batch();b.set(db.collection('students').doc(uid),rec);b.set(db.collection('creds').doc(uid),{sid,pass});await b.commit();
+  const s=Object.assign({uid},rec);students=[s,...(students||[])];return s;
+}
+async function getCred(uid){const c=await db.collection('creds').doc(uid).get();return c.exists?c.data():null}
+async function changePass(s,np){
+  if(np.length<6)throw new Error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');
+  const c=await getCred(s.uid);if(!c)throw new Error('পুরনো পাসওয়ার্ড সংরক্ষিত নেই। Firebase Console → Authentication থেকে বদলান।');
+  try{await withSec(async a=>{const cr=await a.signInWithEmailAndPassword(idToEmail(s.sid),c.pass);await cr.user.updatePassword(np)})}
+  catch(e){throw new Error('পাসওয়ার্ড বদলানো যায়নি ('+(e.code||e.message)+')')}
+  await db.collection('creds').doc(s.uid).set({sid:s.sid,pass:np});
+}
+async function renameStudent(s,name){
+  await db.collection('students').doc(s.uid).update({name});s.name=name;
+  const rk=await db.collection('ranks').where('uid','==',s.uid).get();
+  for(const d of rk.docs)await db.collection('ranks').doc(d.id).update({name});
+}
+async function deleteStudent(s){
+  let authGone=false;
+  try{const c=await getCred(s.uid);if(c){await withSec(async a=>{const cr=await a.signInWithEmailAndPassword(idToEmail(s.sid),c.pass);await cr.user.delete()});authGone=true}}catch(e){}
+  const rs=await db.collection('results').where('uid','==',s.uid).get(),rk=await db.collection('ranks').where('uid','==',s.uid).get();
+  const refs=[...rs.docs.map(d=>db.collection('results').doc(d.id)),...rk.docs.map(d=>db.collection('ranks').doc(d.id)),db.collection('creds').doc(s.uid),db.collection('students').doc(s.uid)];
+  for(const col of ['enrollments','payments'])(await db.collection(col).where('uid','==',s.uid).get()).docs.forEach(d=>refs.unshift(db.collection(col).doc(d.id)));
+  for(let i=0;i<refs.length;i+=400){const b=db.batch();refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
+  students=students.filter(x=>x.uid!==s.uid);
+  return authGone;
+}
+const siteUrl=()=>location.href.replace(/[#?].*$/,'').replace(/admin\.html$/,'');
+const credText=(sid,pass)=>`${CFG.siteName||''}\nলিংক: ${siteUrl()}\nআইডি: ${sid}\nপাসওয়ার্ড: ${pass}`;
+
+/* ---------- results ---------- */
+async function loadResults(more){
+  let q=db.collection('results').orderBy('ts','desc');
+  if(more&&results&&results.length)q=q.where('ts','<',results[results.length-1].ts);
+  const s=await q.limit(100).get(),rows=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+  results=more&&results?results.concat(rows):rows;resMore=rows.length===100;
+}
+async function delResult(r){
+  await db.collection('results').doc(r.id).delete();
+  const s=await db.collection('results').where('uid','==',r.uid).get(),rest=s.docs.map(d=>d.data()).filter(x=>x.examId===r.examId);
+  const ref=db.collection('ranks').doc(r.examId+'__'+r.uid);
+  if(!rest.length){try{await ref.delete()}catch(e){}}
+  else{const b=rest.reduce((m,x)=>x.score>m.score||(x.score===m.score&&x.timeSec<m.timeSec)?x:m);
+    await ref.set({uid:r.uid,name:b.name,examId:b.examId,score:b.score,fullMark:b.fullMark,timeSec:b.timeSec,ts:b.ts})}
+  results=(results||[]).filter(x=>x.id!==r.id);
+}
+
+/* ---------- payments / courses (Firebase) ---------- */
+async function loadPayments(){
+  const s=await db.collection('payments').get();
+  payments=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.ts-a.ts);
+}
+const enrollRec=(uid,courseId)=>({uid,courseId,ts:Date.now()});
+const enrollRef=(uid,courseId)=>db.collection('enrollments').doc(uid+'__'+courseId);
+async function approvePay(p){
+  const b=db.batch();
+  b.update(db.collection('payments').doc(p.id),{status:'approved',reason:'',doneAt:Date.now()});
+  b.set(enrollRef(p.uid,p.courseId),enrollRec(p.uid,p.courseId));
+  await b.commit();p.status='approved';
+}
+async function rejectPay(p,reason){
+  await db.collection('payments').doc(p.id).update({status:'rejected',reason,doneAt:Date.now()});
+  p.status='rejected';p.reason=reason;
+}
+const courseName=id=>(CR.find(c=>c.id===id)||{}).title||id;
+function payRow(p){
+  const c=CR.find(x=>x.id===p.courseId),dup=payments.filter(x=>x.trx===p.trx).length>1,low=c&&+p.amount<+c.price;
+  return `<div class="card" style="margin:10px 0"><b>${esc(p.name)}</b> <span class="code">${esc(p.sid)}</span><div>${esc(p.courseTitle)} · <b>${+p.amount} ৳</b></div>
+  <div>${METHODS[p.method]||esc(p.method)} · প্রেরক <span class="code">${esc(p.sender)}</span> · TrxID <span class="code">${esc(p.trx)}</span></div><div class="hint">${fmt(p.ts)}${p.reason?' · '+esc(p.reason):''}</div>
+  ${dup?'<span class="chip w">একই TrxID আরও আছে</span>':''}${low?'<span class="chip w">কোর্সের দামের চেয়ে কম</span>':''}${c?'':'<span class="chip w">কোর্সটি তালিকায় নেই</span>'}
+  <div class="qa" style="margin-top:8px">${p.status==='pending'?`<button class="btn pri sm" data-act="pay-ok" data-id="${esc(p.id)}">অনুমোদন</button><button class="btn bad sm" data-act="pay-no" data-id="${esc(p.id)}">বাতিল</button>`:`<span class="chip ${p.status==='approved'?'':'w'}">${p.status==='approved'?'অনুমোদিত':'বাতিল'}</span>`}</div></div>`;
+}
+const groupChecks=(cur)=>`<div class="qa">${Object.entries(DIV).map(([k,l])=>`<label class="chk"><input type="checkbox" class="grp" value="${k}" ${(cur||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div><div class="hint">কোনোটি না বাছলে সব বিভাগ দেখবে</div>`;
+const pickedGroups=()=>[...document.querySelectorAll('.grp:checked')].map(x=>x.value);
+const groupText=g=>g&&g.length?g.map(x=>DIV[x]).join(', '):'সব বিভাগ';
+
+/* ---------- views ---------- */
+function render(){
+  const app=$('#app');
+  if(ui.view==='boot'){app.innerHTML='<div class="pad login">লোড হচ্ছে…</div>';return}
+  if(ui.view==='login'){
+    app.innerHTML=`<div class="pad login"><h1>অ্যাডমিন লগইন</h1>
+    ${CONFIGURED?`<form id="lf"><div class="fld"><label for="a-em">ইমেইল</label><input class="in" id="a-em" type="email" autocomplete="username"></div>
+    <div class="fld"><label for="a-pw">পাসওয়ার্ড</label><input class="in" id="a-pw" type="password" autocomplete="current-password"></div>
+    <div class="status err" id="a-err" ${loginErr?'':'hidden'}>${esc(loginErr)}</div>
+    <button class="btn pri full" id="a-btn" type="submit">লগইন</button></form>`:`<div class="note">সেটআপ বাকি আছে। firebase-config.js ফাইলে Firebase কনফিগ বসান।</div>`}</div>`;
+    return;
+  }
+  app.innerHTML=`<div class="top"><div class="pad in-bar"><b class="t">${esc(CFG.siteName||'')} · অ্যাডমিন</b><span class="dirty" id="dirty" ${anyDirty()?'':'hidden'}>সেভ হয়নি</span><span class="sp"></span><a class="btn sm" href="./" target="_blank" rel="noopener">সাইট দেখুন</a><button class="btn pri sm" data-act="save" ${anyDirty()?'':'disabled'}>সেভ করুন</button><button class="btn sm" data-act="logout">লগআউট</button></div></div>
+  <div class="body pad"><nav class="nav">${PAGES.map(p=>`<button class="${ui.page===p[0]?'on':''}" data-act="page" data-p="${p[0]}">${p[1]}</button>`).join('')}</nav><main><div class="status" id="st" hidden></div>${PG[ui.page].html()}</main></div>`;
+  if(PG[ui.page].after)PG[ui.page].after();
+  renderDrawer();
+}
+function refreshTop(){const d=$('#dirty'),b=$('[data-act=save]');if(d)d.hidden=!anyDirty();if(b)b.disabled=!anyDirty()}
+function markDirty(k){dirty[k]=true;refreshTop()}
+
+const resRow=(r,del)=>`<div class="rr"><div class="rm"><b>${esc(r.name)}</b> <small class="code" style="display:inline">${esc(r.sid)}</small><small>${esc(r.examTitle)}</small></div><div class="rs"><b>${r.score}</b><small> / ${r.fullMark}</small></div><div class="rd"><span>${fmt(r.ts)}</span><span>${Math.floor(r.timeSec/60)} মি ${r.timeSec%60} সে</span><span>✓${r.correct} ✗${r.wrong}</span>${r.leaves?`<span class="chip w">পেজ ছেড়েছে ${r.leaves}</span>`:''}${del?`<button class="btn bad sm" data-act="res-del" data-id="${esc(r.id)}">মুছুন</button>`:''}</div></div>`;
+const subjectsOf=()=>[...new Set(QS.map(q=>q.subject).filter(Boolean))];
+
+const PG={
+ dash:{html(){
+  const act=(students||[]).filter(s=>s.active!==false).length;
+  return `<div class="stats"><div class="stat"><b>${students?students.length:'…'}</b><span>স্টুডেন্ট</span></div><div class="stat"><b>${students?act:'…'}</b><span>চালু অ্যাকাউন্ট</span></div><div class="stat"><b>${QS.length}</b><span>প্রশ্ন</span></div><div class="stat"><b>${EX.length}</b><span>মডেল টেস্ট</span></div></div>
+  <div class="card"><h2>দ্রুত কাজ</h2><div class="qa"><button class="btn pri" data-act="new-stu">+ নতুন স্টুডেন্ট</button><button class="btn" data-act="bulk">একসাথে অনেক স্টুডেন্ট</button></div></div>
+  <div class="card"><h2>সাম্প্রতিক ফলাফল</h2><div id="recent">${results?(results.length?results.slice(0,8).map(r=>resRow(r)).join(''):'<p class="hint">এখনো কেউ পরীক্ষা দেয়নি</p>'):'লোড হচ্ছে…'}</div></div>`},
+  after(){if(!results)loadResults().then(()=>{if(ui.page==='dash')render()}).catch(e=>note('ফলাফল লোড হয়নি: '+(e.code||e.message),'err'))}},
+ students:{html(){return `<div class="tb two"><input class="in" id="ss" placeholder="নাম বা আইডি দিয়ে খুঁজুন" value="${esc(ui.ss)}"><button class="btn pri" data-act="new-stu">+ নতুন</button><button class="btn" data-act="bulk">একসাথে অনেক</button></div><div class="qa" id="dtabs">${PG.students.tabs()}</div><div id="list">${PG.students.list()}</div>`},
+  tabs(){const n=k=>(students||[]).filter(s=>(s.division||'none')===k).length;
+    return [['','সব',(students||[]).length],...Object.entries(DIV).map(([k,l])=>[k,l,n(k)]),['none','বিভাগ নেই',n('none')]].map(([k,l,c])=>`<button class="btn sm ${ui.sdiv===k?'pri':''}" data-act="sdiv" data-v="${k}">${l} (${c})</button>`).join('')},
+  list(){
+    if(!students)return '<p class="hint">লোড হচ্ছে…</p>';
+    const q=ui.ss.trim().toLowerCase(),l=students.filter(s=>(!ui.sdiv||(s.division||'none')===ui.sdiv)&&(!q||(s.name||'').toLowerCase().includes(q)||(s.sid||'').includes(q)||(s.hscRoll||'').includes(q)));
+    return (l.length?l.map(s=>`<button class="pi ${s.active===false?'off':''}" data-act="stu" data-id="${esc(s.uid)}"><span class="av">${esc([...(s.name||'?')][0])}</span><span class="pm"><b>${esc(s.name)}</b><small class="code">${esc(s.sid)}</small><small> · ${DIV[s.division]||'বিভাগ নেই'}${s.hscRoll?' · রোল '+esc(s.hscRoll):''}</small></span>${s.active===false?'<span class="chip w">বন্ধ</span>':''}</button>`).join(''):'<p class="hint">কোনো স্টুডেন্ট নেই</p>')+`<p class="hint" style="text-align:center">মোট ${students.length} জন</p>`}},
+ results:{html(){return `<div class="tb"><input class="in" id="rs" placeholder="নাম বা আইডি" value="${esc(ui.rsq)}"><select class="in" id="rx"><option value="">সব পরীক্ষা</option>${EX.map(e=>`<option value="${esc(e.id)}" ${ui.rex===e.id?'selected':''}>${esc(e.title)}</option>`).join('')}</select><select class="in" id="rdiv"><option value="">সব বিভাগ</option>${Object.entries(DIV).map(([k,l])=>`<option value="${k}" ${ui.rdiv===k?'selected':''}>${l}</option>`).join('')}</select></div><div class="card" id="list">${PG.results.list()}</div>`},
+  list(){
+    if(!results)return 'লোড হচ্ছে…';
+    const q=ui.rsq.trim().toLowerCase(),l=results.filter(r=>(!ui.rex||r.examId===ui.rex)&&(!ui.rdiv||((students||[]).find(s=>s.uid===r.uid)||{}).division===ui.rdiv)&&(!q||(r.name||'').toLowerCase().includes(q)||(r.sid||'').includes(q)));
+    return (l.length?l.map(r=>resRow(r,true)).join(''):'<p class="hint">কিছু নেই</p>')+(resMore?'<div class="pg"><button class="btn" data-act="res-more">আরও দেখান</button></div>':'')},
+  after(){if(!results)loadResults().then(()=>{if(ui.page==='results')refreshList()}).catch(e=>note('লোড হয়নি: '+(e.code||e.message),'err'))}},
+ questions:{html(){const subs=subjectsOf();return `<div class="tb"><input class="in" id="qs" placeholder="প্রশ্ন, টপিক বা ID খুঁজুন" value="${esc(ui.sq)}"><select class="in" id="qsub"><option value="">সব বিষয়</option>${subs.map(s=>`<option ${ui.qsub===s?'selected':''}>${esc(s)}</option>`).join('')}</select><button class="btn pri" data-act="q-new">+ নতুন প্রশ্ন</button></div><div id="list">${PG.questions.list()}</div>`},
+  list(){
+    const q=ui.sq.trim().toLowerCase(),all=QS.filter(x=>(!ui.qsub||x.subject===ui.qsub)&&(!q||String(x.id)===q||x.question.toLowerCase().includes(q)||(x.topic||'').toLowerCase().includes(q)));
+    const per=30,pages=Math.max(1,Math.ceil(all.length/per));if(ui.qp>=pages)ui.qp=pages-1;
+    const l=all.slice(ui.qp*per,ui.qp*per+per);
+    return (l.length?l.map(x=>`<div class="pi"><span class="pm"><b class="qtx">${esc(x.question)}</b><small><span class="chip">${esc(x.subject)}</span>${esc(x.topic||'')} · ${esc(x.year||'')} · #${x.id} · উত্তর ${'ABCD'[x.correct]}</small></span><span class="acts"><button class="btn sm" data-act="q-edit" data-id="${x.id}">এডিট</button><button class="btn bad sm" data-act="q-del" data-id="${x.id}">মুছুন</button></span></div>`).join(''):'<p class="hint">কিছু নেই</p>')
+      +`<div class="pg"><button class="btn sm" data-act="q-prev" ${ui.qp?'':'disabled'}>← আগে</button><span>${ui.qp+1} / ${pages} (${all.length}টি)</span><button class="btn sm" data-act="q-next" ${ui.qp<pages-1?'':'disabled'}>পরে →</button></div>`}},
+ exams:{html(){return `<div class="tb two" style="grid-template-columns:1fr auto"><span class="hint" style="align-self:center">ওপরের টেস্ট আগে দেখায়। তীর দিয়ে ক্রম বদলান।</span><button class="btn pri" data-act="e-new">+ নতুন টেস্ট</button></div><div id="list">${PG.exams.list()}</div>`},
+  list(){return EX.length?EX.map((e,i)=>`<div class="pi"><span class="pm"><b>${esc(e.title)}</b><small><span class="chip">${esc(e.subject||'')}</span>${e.questionIds.length} প্রশ্ন · ${e.duration} মি. · +${e.markPerQ}/−${e.negativeMark}${+e.attemptsLimit?' · সীমা '+e.attemptsLimit:''} · ${esc(e.uni||'')} · ${groupText(e.groups)}</small></span><span class="acts"><button class="btn sm" data-act="e-up" data-i="${i}" ${i?'':'disabled'} aria-label="উপরে">↑</button><button class="btn sm" data-act="e-down" data-i="${i}" ${i<EX.length-1?'':'disabled'} aria-label="নিচে">↓</button><button class="btn sm" data-act="e-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="e-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো টেস্ট নেই</p>'}},
+ payments:{html(){return `<div class="qa" style="margin-top:14px">${[['pending','অপেক্ষমাণ'],['approved','অনুমোদিত'],['rejected','বাতিল']].map(([k,l])=>`<button class="btn sm ${ui.pst===k?'pri':''}" data-act="pst" data-v="${k}">${l}${payments?' ('+payments.filter(p=>p.status===k).length+')':''}</button>`).join('')}<button class="btn sm" data-act="pay-re">রিফ্রেশ</button></div><p class="hint">অনুমোদনের আগে আপনার বিকাশ/নগদ/রকেটের SMS-এর সাথে TrxID ও টাকার পরিমাণ মিলিয়ে নিন।</p><div id="list">${PG.payments.list()}</div>`},
+  list(){if(!payments)return '<p class="hint">লোড হচ্ছে…</p>';const l=payments.filter(p=>p.status===ui.pst);return l.length?l.map(payRow).join(''):'<p class="hint">কিছু নেই</p>'},
+  after(){if(!payments)loadPayments().then(()=>{if(ui.page==='payments')render()}).catch(e=>note('পেমেন্ট লোড হয়নি: '+(e.code||e.message)+' — নতুন firestore.rules পাবলিশ করেছেন কিনা দেখুন','err'))}},
+ courses:{html(){return `<div class="tb two" style="grid-template-columns:1fr auto"><span class="hint" style="align-self:center">কোর্সে যে পরীক্ষা যোগ করবেন, পেইড কোর্স হলে সেটি শুধু ভর্তি হওয়া স্টুডেন্ট দিতে পারবে।</span><button class="btn pri" data-act="c-new">+ নতুন কোর্স</button></div><div id="list">${PG.courses.list()}</div>`},
+  list(){return CR.length?CR.map((c,i)=>`<div class="pi ${c.published===false?'off':''}"><span class="pm"><b>${esc(c.title)}</b><small>${esc(c.category||'')} · ${+c.price>0?c.price+' ৳':'ফ্রি'} · ${(c.examIds||[]).length} পরীক্ষা · ${groupText(c.groups)}${c.published===false?' · লুকানো':''}</small></span><span class="acts"><button class="btn sm" data-act="c-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="c-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো কোর্স নেই। "নতুন কোর্স" চাপুন।</p>'}},
+ notices:{html(){return `<div class="tb two" style="grid-template-columns:1fr auto"><span></span><button class="btn pri" data-act="n-new">+ নতুন নোটিশ</button></div><div id="list">${PG.notices.list()}</div>`},
+  list(){const l=CFG.notices||[];return l.length?l.map((n,i)=>`<div class="pi"><span class="pm"><b>${n.pinned?'📌 ':''}${esc(n.title)}</b><small>${esc(n.date||'')}</small></span><span class="acts"><button class="btn sm" data-act="n-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="n-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো নোটিশ নেই</p>'}},
+ settings:{html(){return `<div class="card"><h2>সাইট</h2>
+  <div class="fld"><label>সাইটের নাম</label><input class="in" data-cfg="siteName" value="${esc(CFG.siteName||'')}"></div>
+  <div class="fld"><label>ছোট লেখা (নামের নিচে)</label><input class="in" data-cfg="tagline" value="${esc(CFG.tagline||'')}"></div>
+  <div class="g2"><div class="fld"><label>মূল রং</label><div class="addrow" style="margin:0"><input type="color" id="bc" value="${esc(CFG.brandColor||'#1a56db')}"><input class="in" data-cfg="brandColor" id="bch" value="${esc(CFG.brandColor||'#1a56db')}"></div></div>
+  <div class="fld"><label>WhatsApp নম্বর <span class="hint">(পাসওয়ার্ড ভুললে এখানে মেসেজ)</span></label><input class="in" data-cfg="whatsapp" inputmode="tel" value="${esc(CFG.whatsapp||'')}" placeholder="01XXXXXXXXX"></div></div></div>
+  <div class="card"><h2>পেমেন্ট নম্বর (পার্সোনাল)</h2><p class="hint" style="margin:0">যে নম্বর ফাঁকা থাকবে সেই পদ্ধতি সাইটে দেখাবে না।</p><div class="g3">${Object.entries(METHODS).map(([k,l])=>`<div class="fld"><label>${l}</label><input class="in" data-pay="${k}" inputmode="tel" value="${esc((CFG.payment||{})[k]||'')}" placeholder="01XXXXXXXXX"></div>`).join('')}</div></div>
+  <div class="card"><h2>GitHub কানেকশন</h2><p class="hint" style="margin:0 0 6px">প্রশ্ন, টেস্ট, নোটিশ ও সেটিংস সেভ করতে লাগবে। টোকেন শুধু এই ব্রাউজারে থাকে।</p>
+  <div class="g3"><div class="fld"><label>Username</label><input class="in" id="g-o" value="${esc(GH.owner||'')}" autocapitalize="none"></div><div class="fld"><label>Repository</label><input class="in" id="g-r" value="${esc(GH.repo||'')}" autocapitalize="none"></div><div class="fld"><label>Branch</label><input class="in" id="g-b" value="${esc(GH.branch||'main')}" autocapitalize="none"></div></div>
+  <div class="fld"><label>Access token</label><input class="in" id="g-t" type="password" value="${esc(GH.token||'')}" placeholder="github_pat_…" autocomplete="off"></div>
+  <label class="chk"><input type="checkbox" id="g-m" ${GH.remember?'checked':''}> এই ডিভাইসে মনে রাখুন</label>
+  <div class="qa" style="margin-top:12px"><button class="btn pri" data-act="gh-connect">কানেক্ট করুন</button><button class="btn bad" data-act="gh-off">টোকেন মুছুন</button></div></div>`}}
+};
+function refreshList(){const l=$('#list');if(l)l.innerHTML=PG[ui.page].list()}
+
+/* ---------- drawers ---------- */
+function dwr(title,body,foot){return `<div class="dov" data-act="dclose"><div class="drawer" role="dialog" aria-modal="true"><div class="dh"><b>${esc(title)}</b><button class="x" data-act="dclose" aria-label="বন্ধ">×</button></div><div class="db">${body}</div>${foot?`<div class="df">${foot}</div>`:''}</div></div>`}
+function openDrawer(d){ui.drawer=d;ui.created=null;renderDrawer()}
+function closeDrawer(){ui.drawer=null;if(ui.page==='dash')render();else renderDrawer()}
+function renderDrawer(){
+  const d=ui.drawer,el=$('#drawer');
+  if(!d){el.innerHTML='';document.documentElement.classList.remove('lock');return}
+  document.documentElement.classList.add('lock');
+  let h='';
+  if(d.t==='stu')h=drStu(d);
+  else if(d.t==='new')h=drNew();
+  else if(d.t==='bulk')h=drBulk();
+  else if(d.t==='q')h=drQ(d);
+  else if(d.t==='ex')h=drEx(d);
+  else if(d.t==='nt')h=drNt(d);
+  else if(d.t==='crs')h=drCourse(d);
+  el.innerHTML=h;
+  if(d.t==='stu')fillStu(d);
+}
+function drStu(d){
+  const s=students.find(x=>x.uid===d.id);if(!s){ui.drawer=null;return ''}
+  return dwr(s.name,`<div class="status" id="d-st" hidden></div>
+  <div class="sec"><h3>নাম</h3><div class="addrow"><input class="in" id="d-name" value="${esc(s.name)}"><button class="btn pri" data-act="stu-name">সেভ</button></div></div>
+  <div class="sec"><h3>বিভাগ ও HSC তথ্য</h3><select class="in" id="d-div"><option value="">বিভাগ নেই</option>${Object.entries(DIV).map(([k,l])=>`<option value="${k}" ${s.division===k?'selected':''}>${l}</option>`).join('')}</select>
+   <div class="kv"><span>HSC রোল</span><b class="code">${esc(s.hscRoll||'—')}</b></div><div class="kv"><span>রেজি. নম্বর</span><b class="code">${esc(s.hscReg||'—')}</b></div>${s.self?'<div class="hint">নিজে রেজিস্ট্রেশন করেছে</div>':''}</div>
+  <div class="sec"><h3>কোর্সে ভর্তি</h3><div id="d-enr">লোড হচ্ছে…</div><div class="addrow"><select class="in" id="d-course">${CR.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}</select><button class="btn" data-act="enr-add">ভর্তি করুন</button></div></div>
+  <div class="sec"><h3>লগইন তথ্য</h3>
+   <div class="kv"><span>আইডি</span><b class="code">${esc(s.sid)}</b></div>
+   <div class="kv"><span>পাসওয়ার্ড</span><b class="code" id="d-pass">••••••</b><button class="btn sm" data-act="reveal" id="d-rv" disabled>দেখুন</button></div>
+   <button class="btn full" data-act="copy-cred" id="d-cc" disabled>লগইন তথ্য কপি করুন</button>
+   <div class="addrow"><input class="in" id="d-newpw" placeholder="নতুন পাসওয়ার্ড (৬+ অক্ষর)"><button class="btn" data-act="gen-pw">অটো</button><button class="btn pri" data-act="stu-pass">বদলান</button></div></div>
+  <div class="sec"><h3>অ্যাকাউন্ট</h3><label class="chk"><input type="checkbox" id="d-active" data-act="stu-active" ${s.active===false?'':'checked'}> চালু আছে (বন্ধ করলে লগইন করতে পারবে না)</label></div>
+  <div class="sec"><h3>পরীক্ষার ফলাফল</h3><div id="d-res">লোড হচ্ছে…</div></div>
+  <div class="sec"><button class="btn bad full" data-act="stu-del">অ্যাকাউন্ট মুছুন</button></div>`);
+}
+async function fillStu(d){
+  const s=students.find(x=>x.uid===d.id);if(!s)return;
+  getCred(s.uid).then(c=>{if(!ui.drawer||ui.drawer.id!==d.id)return;d.cred=c;const rv=$('#d-rv'),cc=$('#d-cc');if(c){if(rv)rv.disabled=false;if(cc)cc.disabled=false}else{const p=$('#d-pass');if(p)p.textContent=s.self?'স্টুডেন্টের নিজের (দেখা যায় না)':'সংরক্ষিত নেই'}}).catch(()=>{});
+  fillEnr(d);
+  try{
+    const r=await db.collection('results').where('uid','==',s.uid).get();
+    if(!ui.drawer||ui.drawer.id!==d.id)return;
+    const rows=r.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>b.ts-a.ts),el=$('#d-res');
+    if(el)el.innerHTML=rows.length?rows.map(x=>resRow(x,true)).join(''):'<p class="hint">এখনো কোনো পরীক্ষা দেয়নি</p>';
+  }catch(e){const el=$('#d-res');if(el)el.textContent='লোড হয়নি'}
+}
+async function fillEnr(d){
+  try{const r=await db.collection('enrollments').where('uid','==',d.id).get(),el=$('#d-enr');
+    if(!el||!ui.drawer||ui.drawer.id!==d.id)return;
+    el.innerHTML=r.docs.map(x=>x.data()).map(x=>`<div class="kv"><b style="flex:1">${esc(courseName(x.courseId))}</b><button class="btn bad sm" data-act="enr-del" data-id="${esc(x.courseId)}">বাদ দিন</button></div>`).join('')||'<p class="hint">কোনো কোর্সে ভর্তি নেই</p>';
+  }catch(e){const el=$('#d-enr');if(el)el.textContent='লোড হয়নি'}
+}
+function drCourse(d){
+  const c=d.i>=0?CR[d.i]:{title:'',category:'',price:0,oldPrice:'',image:'',desc:'',groups:[],examIds:[],published:true};
+  if(!c){ui.drawer=null;return ''}
+  const cats=[...new Set([...CR.map(x=>x.category),...EX.map(x=>x.uni)].filter(Boolean))];
+  return dwr(d.i>=0?'কোর্স এডিট':'নতুন কোর্স',`<div class="status err" id="d-st" hidden></div>
+  <div class="fld"><label>কোর্সের নাম</label><input class="in" id="c-title" value="${esc(c.title)}"></div>
+  <div class="fld"><label>ইউনিভার্সিটি / ক্যাটাগরি</label><input class="in" id="c-cat" list="dl-c" value="${esc(c.category||'')}" placeholder="রাবি, চবি, ঢাবি, গুচ্ছ…"><datalist id="dl-c">${cats.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+  <div class="g2"><div class="fld"><label>ফি (০ = ফ্রি)</label><input class="in" id="c-price" type="number" min="0" value="${+c.price||0}"></div><div class="fld"><label>আগের দাম (ঐচ্ছিক)</label><input class="in" id="c-old" type="number" min="0" value="${esc(c.oldPrice||'')}"></div></div>
+  <div class="fld"><label>ছবি <span class="hint">(ঐচ্ছিক: রিপোজিটরিতে আপলোড করা ফাইলের নাম বা https লিংক)</span></label><input class="in" id="c-img" value="${esc(c.image||'')}" autocapitalize="none"></div>
+  <div class="fld"><label>বিস্তারিত</label><textarea class="in" id="c-desc" rows="5">${esc(c.desc||'')}</textarea></div>
+  <div class="fld"><span class="lbl">কোন বিভাগের জন্য</span>${groupChecks(c.groups)}</div>
+  <div class="fld"><label>ক্লাস <span class="hint">প্রতি লাইনে: শিরোনাম | ভিডিও বা ফাইলের https লিংক</span></label><textarea class="in" id="c-les" rows="5" disabled placeholder="লোড হচ্ছে…"></textarea></div>
+  <div class="fld"><span class="lbl">এই কোর্সের পরীক্ষা</span>${EX.map(e=>`<label class="chk" style="margin:6px 0"><input type="checkbox" class="cex" value="${esc(e.id)}" ${(c.examIds||[]).includes(e.id)?'checked':''}> ${esc(e.title)}</label>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="c-pub" ${c.published===false?'':'checked'}> সাইটে দেখাও</label>`,
+  `<button class="btn" data-act="dclose">বাতিল</button><button class="btn pri" data-act="c-save">সংরক্ষণ</button>`);
+}
+async function fillLessons(d){
+  const ta=$('#c-les');let items=[];
+  try{if(d.id){const s=await db.collection('lessons').doc(d.id).get();items=s.exists?(s.data().items||[]):[]}}
+  catch(e){dst('ক্লাসের তালিকা লোড হয়নি। এখন সেভ করলে ক্লাস অপরিবর্তিত থাকবে।');return}
+  if(ui.drawer!==d||!ta)return;
+  ta.value=items.map(x=>x.title+' | '+x.url).join('\n');ta.disabled=false;ta.placeholder='ক্লাস ১ | https://youtu.be/…';d.lessonsOk=true;
+}
+function drNew(){
+  if(ui.created){const c=ui.created;return dwr('স্টুডেন্ট তৈরি হয়েছে',`<div class="status ok">✓ অ্যাকাউন্ট তৈরি হয়েছে</div><div class="cred">${esc(credText(c.sid,c.pass))}</div><button class="btn pri full" data-act="copy-new">কপি করুন (WhatsApp-এ পাঠান)</button><button class="btn full" data-act="new-stu" style="margin-top:10px">আরেকটি যোগ করুন</button>`)}
+  return dwr('নতুন স্টুডেন্ট',`<div class="status err" id="d-st" hidden></div>
+  <div class="fld"><label>নাম</label><input class="in" id="n-name" autocomplete="off"></div>
+  <div class="fld"><label>আইডি / মোবাইল নম্বর</label><input class="in" id="n-sid" autocomplete="off" autocapitalize="none" inputmode="text"></div>
+  <div class="fld"><label>বিভাগ</label><select class="in" id="n-div">${Object.entries(DIV).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
+  <div class="fld"><label>পাসওয়ার্ড</label><div class="addrow" style="margin:0"><input class="in" id="n-pw" value="${genPass()}" autocomplete="off"><button class="btn" data-act="gen-n">অটো</button></div></div>`,
+  `<button class="btn" data-act="dclose">বাতিল</button><button class="btn pri" data-act="new-ok" id="n-ok">তৈরি করুন</button>`);
+}
+function drBulk(){
+  return dwr('একসাথে অনেক স্টুডেন্ট',`<p class="hint">প্রতি লাইনে একজন: <b>নাম, আইডি, পাসওয়ার্ড, বিভাগ</b> (পাসওয়ার্ড না দিলে অটো হবে; বিভাগ: বিজ্ঞান / মানবিক / ব্যবসায়)</p>
+  <textarea class="in" id="b-txt" rows="9" placeholder="রাফিদ আহমেদ, 01712345678, abc123&#10;করিম, 01812345678"></textarea>
+  <div class="status" id="d-st" hidden></div><div id="b-out"></div>`,
+  `<button class="btn" data-act="dclose">বন্ধ</button><button class="btn pri" data-act="bulk-ok" id="b-ok">তৈরি করুন</button>`);
+}
+function drQ(d){
+  const q=d.id?QS.find(x=>x.id===d.id):{subject:subjectsOf()[0]||'',topic:'',year:'',question:'',options:['','','',''],correct:0,explanation:''};
+  if(!q){ui.drawer=null;return ''}
+  const subs=subjectsOf(),tops=[...new Set(QS.map(x=>x.topic).filter(Boolean))];
+  return dwr(d.id?'প্রশ্ন এডিট':'নতুন প্রশ্ন',`<div class="status err" id="d-st" hidden></div>
+  <div class="g3"><div class="fld"><label>বিষয়</label><input class="in" id="q-subj" list="dl-s" value="${esc(q.subject)}"><datalist id="dl-s">${subs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+  <div class="fld"><label>টপিক</label><input class="in" id="q-top" list="dl-t" value="${esc(q.topic||'')}"><datalist id="dl-t">${tops.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+  <div class="fld"><label>সাল / সেশন</label><input class="in" id="q-year" value="${esc(q.year||'')}" placeholder="2024-25"></div></div>
+  <div class="fld"><label>প্রশ্ন</label><textarea class="in" id="q-text" rows="3">${esc(q.question)}</textarea></div>
+  ${[0,1,2,3].map(i=>`<div class="orow"><b>${'ABCD'[i]}</b><input class="in" id="q-o${i}" value="${esc(q.options[i]||'')}"></div>`).join('')}
+  <div class="g2"><div class="fld"><label>সঠিক উত্তর</label><select class="in" id="q-ok">${[0,1,2,3].map(i=>`<option value="${i}" ${q.correct===i?'selected':''}>${'ABCD'[i]}</option>`).join('')}</select></div>
+  <div class="fld"><label>ব্যাখ্যা (ঐচ্ছিক)</label><input class="in" id="q-exp" value="${esc(q.explanation&&!/^রাবি A ইউনিট \(/.test(q.explanation)?q.explanation:'')}"></div></div>`,
+  `<button class="btn" data-act="dclose">বাতিল</button><button class="btn pri" data-act="q-save">সংরক্ষণ</button>`);
+}
+function drEx(d){
+  const e=d.i>=0?EX[d.i]:{title:'',subject:'',duration:15,markPerQ:1.25,negativeMark:0.25,attemptsLimit:0,questionIds:[]};
+  if(!e){ui.drawer=null;return ''}
+  const subs=[...new Set([...EX.map(x=>x.subject),...subjectsOf()].filter(Boolean))],years=[...new Set(QS.map(q=>q.year).filter(Boolean))].sort();
+  return dwr(d.i>=0?'টেস্ট এডিট':'নতুন টেস্ট',`<div class="status err" id="d-st" hidden></div>
+  <div class="fld"><label>নাম</label><input class="in" id="e-title" value="${esc(e.title)}"></div>
+  <div class="g2"><div class="fld"><label>বিষয়</label><input class="in" id="e-subj" list="dl-es" value="${esc(e.subject||'')}"><datalist id="dl-es">${subs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+  <div class="fld"><label>সময় (মিনিট)</label><input class="in" id="e-dur" type="number" min="1" value="${e.duration}"></div></div>
+  <div class="fld"><label>ইউনিভার্সিটি / ইউনিট</label><input class="in" id="e-uni" value="${esc(e.uni||'')}" placeholder="রাবি, চবি, ঢাবি, গুচ্ছ…"></div>
+  <div class="fld"><span class="lbl">কোন বিভাগের জন্য</span>${groupChecks(e.groups)}</div>
+  <div class="g3"><div class="fld"><label>সঠিকে (+)</label><input class="in" id="e-pos" type="number" step="0.05" min="0" value="${e.markPerQ}"></div><div class="fld"><label>ভুলে (−)</label><input class="in" id="e-neg" type="number" step="0.05" min="0" value="${e.negativeMark}"></div><div class="fld"><label>সর্বোচ্চ বার <span class="hint">(০ = যতবার খুশি)</span></label><input class="in" id="e-lim" type="number" min="0" value="${+e.attemptsLimit||0}"></div></div>
+  <div class="fld"><label>প্রশ্নের ID <span class="hint">কমা দিয়ে লিখুন। রেঞ্জও চলবে: 1-28, 40</span></label><textarea class="in" id="e-ids" rows="3">${e.questionIds.join(', ')}</textarea><div class="hint" id="e-info"></div></div>
+  <div class="sec"><h3>প্রশ্নব্যাংক থেকে র‍্যান্ডম যোগ করুন</h3><div class="g3"><select class="in" id="r-sub"><option value="">সব বিষয়</option>${subjectsOf().map(s=>`<option>${esc(s)}</option>`).join('')}</select><select class="in" id="r-yr"><option value="">সব সাল</option>${years.map(s=>`<option>${esc(s)}</option>`).join('')}</select><input class="in" id="r-n" type="number" min="1" value="20"></div><button class="btn full" data-act="e-rand" style="margin-top:8px">যোগ করুন</button></div>`,
+  `<button class="btn" data-act="dclose">বাতিল</button><button class="btn pri" data-act="e-save">সংরক্ষণ</button>`);
+}
+function parseIds(s){
+  const out=[];String(s).split(/[\s,;]+/).filter(Boolean).forEach(t=>{t=toEn(t);const m=/^(\d+)-(\d+)$/.exec(t);if(m){let a=+m[1],b=+m[2];if(a>b)[a,b]=[b,a];for(let i=a;i<=b&&out.length<5000;i++)out.push(i)}else if(/^\d+$/.test(t))out.push(+t)});
+  return [...new Set(out)];
+}
+function eInfo(){const el=$('#e-info');if(!el)return;const ids=parseIds($('#e-ids').value),have=new Set(QS.map(q=>q.id)),miss=ids.filter(i=>!have.has(i));el.textContent=ids.length+'টি প্রশ্ন'+(miss.length?' · নেই: '+miss.slice(0,10).join(', ')+(miss.length>10?'…':''):'');el.style.color=miss.length?'var(--bad)':''}
+function drNt(d){
+  const n=d.i>=0?CFG.notices[d.i]:{title:'',body:'',pinned:false};if(!n){ui.drawer=null;return ''}
+  return dwr(d.i>=0?'নোটিশ এডিট':'নতুন নোটিশ',`<div class="status err" id="d-st" hidden></div><div class="fld"><label>শিরোনাম</label><input class="in" id="nt-t" value="${esc(n.title)}"></div><div class="fld"><label>বিস্তারিত</label><textarea class="in" id="nt-b" rows="5">${esc(n.body||'')}</textarea></div><label class="chk"><input type="checkbox" id="nt-p" ${n.pinned?'checked':''}> উপরে পিন করুন</label>`,
+  `<button class="btn" data-act="dclose">বাতিল</button><button class="btn pri" data-act="n-save">সংরক্ষণ</button>`);
+}
+const dst=(m,t)=>{const el=$('#d-st');if(el){el.className='status '+(t||'err');el.textContent=m;el.hidden=!m}else toast(m)};
+
+/* ---------- actions ---------- */
+async function doLogin(){
+  const em=$('#a-em').value.trim(),pw=$('#a-pw').value,eb=$('#a-err'),btn=$('#a-btn');
+  if(!em||!pw){eb.textContent='ইমেইল ও পাসওয়ার্ড দিন';eb.hidden=false;return}
+  eb.hidden=true;btn.disabled=true;btn.textContent='অপেক্ষা করুন…';loginErr='';
+  try{await auth.signInWithEmailAndPassword(em,pw)}
+  catch(e){btn.disabled=false;btn.textContent='লগইন';eb.textContent=/network/.test(e.code||'')?'ইন্টারনেট সংযোগ দেখুন':/too-many/.test(e.code||'')?'অনেকবার ভুল হয়েছে। একটু পরে চেষ্টা করুন':'ইমেইল বা পাসওয়ার্ড ভুল';eb.hidden=false}
+}
+async function onAuth(u){
+  if(!u){admin=null;students=null;results=null;payments=null;ui.view='login';render();return}
+  try{
+    await loadStudents();admin=u;ui.view='app';
+    await loadSite();
+    if(GH.token){try{await ghLoadAll()}catch(e){ui.page='settings';render();note('GitHub কানেক্ট হয়নি: '+ghErr(e),'err');return}}
+    render();
+  }catch(e){
+    loginErr=e&&e.code==='permission-denied'?'এটি অ্যাডমিন অ্যাকাউন্ট নয়':'লোড করা যায়নি: '+(e.code||e.message);
+    try{await auth.signOut()}catch(_){}
+  }
+}
+function stuById(id){return students.find(s=>s.uid===id)}
+async function onClick(e){
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act,d=t.dataset;
+  if(a==='dclose'){if(t.classList.contains('dov')&&e.target!==t)return;closeDrawer();return}
+  switch(a){
+  case 'page':ui.page=d.p;ui.qp=0;if(d.p==='payments')payments=null;if(d.p==='students'||d.p==='payments')loadStudents().then(()=>{if(ui.page==='students')render()});if(d.p==='results'||d.p==='dash')results=null;render();break;
+  case 'logout':auth.signOut();break;
+  case 'save':saveAll();break;
+  case 'new-stu':ui.created=null;ui.drawer={t:'new'};renderDrawer();break;
+  case 'bulk':ui.drawer={t:'bulk'};renderDrawer();break;
+  case 'stu':openDrawer({t:'stu',id:d.id});break;
+  case 'gen-pw':$('#d-newpw').value=genPass();break;
+  case 'gen-n':$('#n-pw').value=genPass();break;
+  case 'reveal':{const dr=ui.drawer,p=$('#d-pass');if(dr&&dr.cred){const sh=p.dataset.sh==='1';p.textContent=sh?'••••••':dr.cred.pass;p.dataset.sh=sh?'0':'1';t.textContent=sh?'দেখুন':'লুকান'}break}
+  case 'copy-cred':{const dr=ui.drawer,s=stuById(dr.id);if(dr.cred&&await copyText(credText(s.sid,dr.cred.pass)))dst('কপি হয়েছে','ok');break}
+  case 'copy-new':if(await copyText(credText(ui.created.sid,ui.created.pass)))toast('কপি হয়েছে');break;
+  case 'stu-name':{const s=stuById(ui.drawer.id),n=$('#d-name').value.trim();if(!n){dst('নাম দিন');break}try{await renameStudent(s,n);dst('নাম সেভ হয়েছে','ok');refreshList()}catch(er){dst('সেভ হয়নি: '+(er.code||er.message))}break}
+  case 'stu-pass':{const s=stuById(ui.drawer.id),np=$('#d-newpw').value;t.disabled=true;try{await changePass(s,np);if(ui.drawer.cred)ui.drawer.cred.pass=np;const p=$('#d-pass');if(p){p.textContent='••••••';p.dataset.sh='0'}$('#d-newpw').value='';dst('পাসওয়ার্ড বদলেছে। নতুন তথ্য কপি করে পাঠান।','ok')}catch(er){dst(er.message)}t.disabled=false;break}
+  case 'stu-del':{const s=stuById(ui.drawer.id);if(!confirm(s.name+' এর অ্যাকাউন্ট ও সব ফলাফল মুছে যাবে। নিশ্চিত?'))break;t.disabled=true;try{const g=await deleteStudent(s);closeDrawer();refreshList();toast(g?'অ্যাকাউন্ট মুছে গেছে':'মুছেছে (Firebase Authentication-এ ইউজার রয়ে গেছে)')}catch(er){dst('মোছা যায়নি: '+(er.code||er.message));t.disabled=false}break}
+  case 'new-ok':{
+    t.disabled=true;
+    try{const c=await createStudent($('#n-name').value,$('#n-sid').value,$('#n-pw').value.trim(),$('#n-div').value);ui.created={sid:c.sid,pass:$('#n-pw').value.trim()};renderDrawer();if(ui.page==='students')refreshList()}
+    catch(er){dst(er.message||String(er.code));t.disabled=false}
+    break}
+  case 'bulk-ok':{
+    const rows=$('#b-txt').value.split(/\n/).map(l=>l.trim()).filter(Boolean);if(!rows.length){dst('কিছু লিখুন');break}
+    t.disabled=true;const ok=[],bad=[];
+    for(let i=0;i<rows.length;i++){
+      const p=rows[i].split(/[,\t]/).map(x=>x.trim());dst((i+1)+' / '+rows.length+' তৈরি হচ্ছে…','info');
+      try{const pw=p[2]||genPass();const s=await createStudent(p[0]||'',p[1]||'',pw,divCode(p[3]));ok.push([s.name,s.sid,pw])}catch(er){bad.push([rows[i],er.message||er.code])}
+    }
+    dst(ok.length+' জন তৈরি হয়েছে'+(bad.length?', '+bad.length+' জন হয়নি':''),bad.length?'err':'ok');
+    const csv=ok.map(r=>r.join(', ')).join('\n');
+    $('#b-out').innerHTML=(ok.length?`<div class="cred">${esc(csv)}</div><button class="btn pri full" data-act="copy-csv" data-csv="${esc(csv)}">তালিকা কপি করুন</button>`:'')+bad.map(b=>`<div class="status err">${esc(b[0])} — ${esc(b[1])}</div>`).join('');
+    t.disabled=false;if(ui.page==='students')refreshList();break}
+  case 'copy-csv':if(await copyText(d.csv))toast('কপি হয়েছে');break;
+  case 'res-del':{const src=results&&results.find(x=>x.id===d.id)||null;let r=src;if(!r&&ui.drawer&&ui.drawer.t==='stu'){const q=await db.collection('results').doc(d.id).get();r=Object.assign({id:d.id},q.data())}if(!r||!confirm('এই ফলাফল মুছবেন? র‍্যাংকও আপডেট হবে।'))break;try{await delResult(r);if(ui.drawer&&ui.drawer.t==='stu')fillStu(ui.drawer);refreshList();toast('মুছে গেছে')}catch(er){toast('মোছা যায়নি: '+(er.code||er.message))}break}
+  case 'res-more':try{await loadResults(true);refreshList()}catch(er){toast('লোড হয়নি')}break;
+  case 'q-new':openDrawer({t:'q',id:0});break;
+  case 'q-edit':openDrawer({t:'q',id:+d.id});break;
+  case 'q-prev':ui.qp--;refreshList();break;
+  case 'q-next':ui.qp++;refreshList();break;
+  case 'q-del':{const id=+d.id,used=EX.filter(x=>x.questionIds.includes(id));if(!confirm('এই প্রশ্ন মুছবেন?'+(used.length?'\n'+used.length+'টি টেস্ট থেকেও বাদ যাবে।':'')))break;QS=QS.filter(x=>x.id!==id);if(used.length){used.forEach(x=>x.questionIds=x.questionIds.filter(i=>i!==id));markDirty('e')}markDirty('q');refreshList();break}
+  case 'q-save':{
+    const g=i=>$(i).value.trim(),o=[0,1,2,3].map(i=>g('#q-o'+i));
+    if(!g('#q-text')||!g('#q-subj')){dst('বিষয় ও প্রশ্ন লিখুন');break}
+    if(o.some(x=>!x)){dst('৪টি অপশনই দিন');break}
+    const old=ui.drawer.id?QS.find(x=>x.id===ui.drawer.id):null;
+    const obj=Object.assign({},old||{star:4},{id:old?old.id:Math.max(0,...QS.map(x=>x.id))+1,year:g('#q-year'),subject:g('#q-subj'),topic:g('#q-top')||'সাধারণ',question:g('#q-text'),options:o,correct:+$('#q-ok').value,explanation:g('#q-exp')||(old&&/^রাবি A ইউনিট \(/.test(old.explanation||'')?old.explanation:'')});
+    if(old)QS[QS.indexOf(old)]=obj;else QS.unshift(obj);
+    markDirty('q');closeDrawer();refreshList();toast(old?'আপডেট হয়েছে — "সেভ করুন" চাপুন':'যোগ হয়েছে — "সেভ করুন" চাপুন');break}
+  case 'e-new':openDrawer({t:'ex',i:-1});eInfo();break;
+  case 'e-edit':openDrawer({t:'ex',i:+d.i});eInfo();break;
+  case 'e-up':case 'e-down':{const i=+d.i,j=a==='e-up'?i-1:i+1;if(j<0||j>=EX.length)break;[EX[i],EX[j]]=[EX[j],EX[i]];markDirty('e');refreshList();break}
+  case 'e-del':{const x=EX[+d.i];if(!confirm('"'+x.title+'" মুছবেন?'))break;EX.splice(+d.i,1);markDirty('e');refreshList();break}
+  case 'e-rand':{
+    const sub=$('#r-sub').value,yr=$('#r-yr').value,n=Math.max(1,+$('#r-n').value||1),cur=new Set(parseIds($('#e-ids').value));
+    const pool=QS.filter(q=>(!sub||q.subject===sub)&&(!yr||q.year===yr)&&!cur.has(q.id)).map(q=>q.id);
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    const add=pool.slice(0,n),ta=$('#e-ids');ta.value=[...parseIds(ta.value),...add].join(', ');eInfo();dst(add.length+'টি যোগ হয়েছে','ok');break}
+  case 'e-save':{
+    const g=i=>$(i).value.trim(),ids=parseIds($('#e-ids').value),have=new Set(QS.map(q=>q.id)),good=ids.filter(i=>have.has(i));
+    if(!g('#e-title')){dst('নাম দিন');break}
+    if(!good.length){dst('অন্তত একটি সঠিক প্রশ্নের ID দিন');break}
+    const dur=+g('#e-dur');if(!(dur>0)){dst('সময় দিন');break}
+    const old=ui.drawer.i>=0?EX[ui.drawer.i]:null;
+    const obj=Object.assign({},old||{},{id:old?old.id:'x'+Date.now().toString(36),title:g('#e-title'),subject:g('#e-subj')||'সাধারণ',uni:g('#e-uni'),groups:pickedGroups(),duration:dur,markPerQ:+g('#e-pos')||0,negativeMark:+g('#e-neg')||0,attemptsLimit:Math.max(0,+g('#e-lim')||0),questionIds:good});
+    if(old)EX[ui.drawer.i]=obj;else EX.push(obj);
+    markDirty('e');closeDrawer();refreshList();toast((ids.length-good.length?(ids.length-good.length)+'টি ভুল ID বাদ গেছে। ':'')+'সংরক্ষিত — "সেভ করুন" চাপুন');break}
+  case 'n-new':openDrawer({t:'nt',i:-1});break;
+  case 'n-edit':openDrawer({t:'nt',i:+d.i});break;
+  case 'n-del':if(confirm('নোটিশ মুছবেন?')){CFG.notices.splice(+d.i,1);markDirty('cfg');refreshList()}break;
+  case 'n-save':{
+    const ti=$('#nt-t').value.trim();if(!ti){dst('শিরোনাম দিন');break}
+    const old=ui.drawer.i>=0?CFG.notices[ui.drawer.i]:null;
+    const obj=Object.assign({},old||{},{id:old?old.id:'n-'+Date.now(),title:ti,body:$('#nt-b').value.trim(),pinned:$('#nt-p').checked,date:old?old.date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})});
+    if(old)CFG.notices[ui.drawer.i]=obj;else CFG.notices.unshift(obj);
+    markDirty('cfg');closeDrawer();refreshList();break}
+  case 'sdiv':ui.sdiv=d.v;render();break;
+  case 'pst':ui.pst=d.v;render();break;
+  case 'pay-re':payments=null;render();break;
+  case 'pay-ok':case 'pay-no':{
+    const p=payments.find(x=>x.id===d.id);if(!p)break;
+    let reason='';
+    if(a==='pay-ok'){if(!confirm(p.name+' — '+p.amount+' ৳, TrxID '+p.trx+'\nটাকা পেয়েছেন? অনুমোদন করবেন?'))break}
+    else{reason=prompt('বাতিলের কারণ (স্টুডেন্ট দেখতে পাবে)','TrxID মেলেনি');if(reason===null)break}
+    t.disabled=true;
+    try{if(a==='pay-ok')await approvePay(p);else await rejectPay(p,reason);render();toast(a==='pay-ok'?'অনুমোদন হয়েছে':'বাতিল হয়েছে')}
+    catch(er){t.disabled=false;toast('হয়নি: '+(er.code||er.message))}break}
+  case 'enr-add':{const dr=ui.drawer,c=$('#d-course').value;if(!c){dst('আগে কোর্স তৈরি করুন');break}try{await enrollRef(dr.id,c).set(enrollRec(dr.id,c));fillEnr(dr);dst('ভর্তি করা হয়েছে','ok')}catch(er){dst('হয়নি: '+(er.code||er.message))}break}
+  case 'enr-del':{const dr=ui.drawer;if(!confirm('এই কোর্স থেকে বাদ দেবেন?'))break;try{await enrollRef(dr.id,d.id).delete();fillEnr(dr)}catch(er){dst('হয়নি: '+(er.code||er.message))}break}
+  case 'c-new':case 'c-edit':{const i=a==='c-new'?-1:+d.i,dr={t:'crs',i,id:i<0?'':CR[i].id};openDrawer(dr);fillLessons(dr);break}
+  case 'c-del':{const c=CR[+d.i];if(!confirm('"'+c.title+'" মুছবেন? (শুধু লুকাতে চাইলে এডিট করে "সাইটে দেখাও" তুলে দিন)'))break;CR.splice(+d.i,1);markDirty('c');refreshList();break}
+  case 'c-save':{
+    const dr=ui.drawer,g=i=>$(i).value.trim(),title=g('#c-title'),price=Math.max(0,+g('#c-price')||0);
+    if(!title){dst('কোর্সের নাম দিন');break}
+    const items=[];let badLine='';
+    if(dr.lessonsOk)for(const line of g('#c-les').split('\n').map(x=>x.trim()).filter(Boolean)){
+      const k=line.lastIndexOf('|'),lt=k<0?'':line.slice(0,k).trim(),url=line.slice(k+1).trim();
+      if(!/^https:\/\/\S+$/i.test(url)){badLine=line;break}
+      items.push({title:lt||'ক্লাস '+(items.length+1),url});
+    }
+    if(badLine){dst('লিংক https:// দিয়ে শুরু হতে হবে: '+badLine);break}
+    const old=dr.i>=0?CR[dr.i]:null,id=old?old.id:'c'+Date.now().toString(36);
+    const obj={id,title,category:g('#c-cat'),price,oldPrice:+g('#c-old')||0,image:g('#c-img'),desc:g('#c-desc'),groups:pickedGroups(),examIds:[...document.querySelectorAll('.cex:checked')].map(x=>x.value),published:$('#c-pub').checked};
+    t.disabled=true;
+    try{if(dr.lessonsOk)await db.collection('lessons').doc(id).set({items,free:price===0})}
+    catch(er){t.disabled=false;dst('ক্লাস সেভ হয়নি: '+(er.code||er.message));break}
+    if(old)CR[dr.i]=obj;else CR.push(obj);
+    markDirty('c');closeDrawer();refreshList();toast('সংরক্ষিত — ওপরের "সেভ করুন" চাপুন');break}
+  case 'gh-connect':{
+    GH={owner:$('#g-o').value.trim(),repo:$('#g-r').value.trim(),branch:$('#g-b').value.trim()||'main',token:$('#g-t').value.trim(),remember:$('#g-m').checked};
+    if(!GH.owner||!GH.repo||!GH.token){note('Username, Repository ও টোকেন দিন','err');break}
+    if(anyDirty()&&!confirm('GitHub থেকে ডেটা আনলে সেভ না করা পরিবর্তন হারাবে। চালিয়ে যাবেন?'))break;
+    t.disabled=true;note('কানেক্ট হচ্ছে…','info');
+    try{await ghLoadAll();saveGh();render();note('✓ কানেক্ট হয়েছে — '+QS.length+'টি প্রশ্ন, '+EX.length+'টি টেস্ট','ok')}
+    catch(er){note(ghErr(er),'err');t.disabled=false}
+    break}
+  case 'gh-off':GH.token='';try{localStorage.removeItem('exadm1');sessionStorage.removeItem('exadm1')}catch(er){}render();note('টোকেন মুছে গেছে','info');break;
+  }
+}
+function onInput(e){
+  const t=e.target;
+  if(t.id==='ss'){ui.ss=t.value;refreshList()}
+  else if(t.id==='rs'){ui.rsq=t.value;refreshList()}
+  else if(t.id==='qs'){ui.sq=t.value;ui.qp=0;refreshList()}
+  else if(t.id==='e-ids')eInfo();
+  else if(t.dataset.pay){CFG.payment=Object.assign({},CFG.payment,{[t.dataset.pay]:toEn(t.value).replace(/\D/g,'')});markDirty('cfg')}
+  else if(t.dataset.cfg){CFG[t.dataset.cfg]=t.value.trim();markDirty('cfg');
+    if(t.dataset.cfg==='brandColor'&&/^#[0-9a-f]{6}$/i.test(t.value.trim())){const c=$('#bc');if(c)c.value=t.value.trim()}}
+  else if(t.id==='bc'){CFG.brandColor=t.value;const h=$('#bch');if(h)h.value=t.value;markDirty('cfg')}
+}
+function onChange(e){
+  const t=e.target;
+  if(t.id==='rx'){ui.rex=t.value;refreshList()}
+  else if(t.id==='rdiv'){ui.rdiv=t.value;refreshList()}
+  else if(t.id==='d-div'){const s=stuById(ui.drawer.id),v=t.value;db.collection('students').doc(s.uid).update({division:v}).then(()=>{s.division=v;dst('বিভাগ সেভ হয়েছে','ok');if(ui.page==='students'){refreshList();const x=$('#dtabs');if(x)x.innerHTML=PG.students.tabs()}}).catch(er=>dst('হয়নি: '+(er.code||er.message)))}
+  else if(t.id==='qsub'){ui.qsub=t.value;ui.qp=0;refreshList()}
+  else if(t.id==='d-active'){
+    const s=stuById(ui.drawer.id),on=t.checked;
+    db.collection('students').doc(s.uid).update({active:on}).then(()=>{s.active=on;dst(on?'অ্যাকাউন্ট চালু হয়েছে':'অ্যাকাউন্ট বন্ধ হয়েছে','ok');refreshList()}).catch(er=>{t.checked=!on;dst('হয়নি: '+(er.code||er.message))});
+  }
+}
+document.addEventListener('click',onClick);
+document.addEventListener('input',onInput);
+document.addEventListener('change',onChange);
+document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();doLogin()}});
+window.addEventListener('beforeunload',e=>{if(anyDirty()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- boot ---------- */
+(function boot(){
+  if(!CONFIGURED){ui.view='login';render();return}
+  if(!window.firebase){ui.view='login';render();loginErr='Firebase লোড হয়নি। ইন্টারনেট সংযোগ দেখুন।';const eb=$('#a-err');if(eb){eb.textContent=loginErr;eb.hidden=false}return}
+  firebase.initializeApp(FBC);auth=firebase.auth();db=firebase.firestore();
+  ui.view='boot';render();
+  auth.onAuthStateChanged(onAuth);
+})();
+})();
+</script>
+</body>
+</html>
