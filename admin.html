@@ -56,7 +56,7 @@ textarea.in{resize:vertical;min-height:80px}
 .sp{flex:1}
 .dirty{background:var(--warn);color:var(--warn-ink);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
 .body{max-width:1180px;margin:0 auto}
-.nav{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:4px;scrollbar-width:none}
+.nav{display:flex;flex-wrap:wrap;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:4px;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav button{flex:none;border:0;background:none;padding:9px 14px;border-radius:10px;font-weight:600;color:var(--mute);text-align:left}
 .nav button.on{background:var(--soft);color:var(--brand)}
@@ -150,7 +150,10 @@ let GH=Object.assign({owner:'',repo:'',branch:'main',token:'',remember:true},(()
   return{}})());
 const ui={page:'dash',drawer:null,qp:0,sq:'',ss:'',rsq:'',rex:'',qsub:'',sdiv:'',rdiv:'',pst:'pending',view:'boot',created:null,busy:false};
 const anyDirty=()=>dirty.cfg||dirty.q||dirty.e||dirty.c;
-const PAGES=[['dash','ড্যাশবোর্ড'],['students','স্টুডেন্ট'],['payments','পেমেন্ট'],['courses','কোর্স'],['results','ফলাফল'],['questions','প্রশ্ন'],['exams','মডেল টেস্ট'],['notices','নোটিশ'],['settings','সেটিংস']];
+const PAGES=[['dash','ড্যাশবোর্ড'],['courses','কোর্স'],['exams','মডেল টেস্ট'],['questions','প্রশ্ন'],['notices','নোটিশ'],['settings','সেটিংস'],['fb','🔐 স্টুডেন্ট ও পেমেন্ট']];
+const FBP=[['students','স্টুডেন্ট'],['payments','পেমেন্ট'],['results','ফলাফল']];
+const inFb=()=>FBP.some(p=>p[0]===ui.page);
+let loginBusy=false,ghMsg='';
 
 /* ---------- site content (read) ---------- */
 async function loadSite(){
@@ -189,10 +192,9 @@ async function ghLoadAll(){
 }
 function saveGh(){const s=GH.remember?localStorage:sessionStorage,o=GH.remember?sessionStorage:localStorage;try{o.removeItem('exadm1');s.setItem('exadm1',JSON.stringify(GH))}catch(e){}}
 async function saveAll(){
-  if(!GH.token){ui.page='settings';render();note('আগে GitHub কানেক্ট করুন','err');return}
   const btn=$('[data-act=save]');if(btn)btn.disabled=true;
   try{
-    try{ /* আসল ভর্তি ও শিক্ষার্থী সংখ্যা সাইটে দেখানোর জন্য */
+    if(admin)try{ /* আসল ভর্তি ও শিক্ষার্থী সংখ্যা সাইটে দেখানোর জন্য */
       const [en,st]=await Promise.all([db.collection('enrollments').get(),db.collection('students').get()]);
       const n={};en.docs.forEach(d=>{const c=d.data().courseId;n[c]=(n[c]||0)+1});
       CR.forEach(c=>{if((c.enrolled||0)!==(n[c.id]||0)){c.enrolled=n[c.id]||0;dirty.c=true}});
@@ -314,17 +316,29 @@ function render(){
   const app=$('#app');
   if(ui.view==='boot'){app.innerHTML='<div class="pad login">লোড হচ্ছে…</div>';return}
   if(ui.view==='login'){
-    app.innerHTML=`<div class="pad login"><h1>অ্যাডমিন লগইন</h1>
-    ${CONFIGURED?`<form id="lf"><div class="fld"><label for="a-em">ইমেইল</label><input class="in" id="a-em" type="email" autocomplete="username"></div>
-    <div class="fld"><label for="a-pw">পাসওয়ার্ড</label><input class="in" id="a-pw" type="password" autocomplete="current-password"></div>
-    <div class="status err" id="a-err" ${loginErr?'':'hidden'}>${esc(loginErr)}</div>
-    <button class="btn pri full" id="a-btn" type="submit">লগইন</button></form>`:`<div class="note">সেটআপ বাকি আছে। firebase-config.js ফাইলে Firebase কনফিগ বসান।</div>`}</div>`;
+    app.innerHTML=`<div class="pad login"><h1>অ্যাডমিন লগইন</h1><p class="hint">আপনার GitHub তথ্য দিন</p>
+    <form id="lf"><div class="fld"><label for="g-o">GitHub Username</label><input class="in" id="g-o" value="${esc(GH.owner||'')}" autocapitalize="none" spellcheck="false"></div>
+    <div class="fld"><label for="g-r">Repository নাম</label><input class="in" id="g-r" value="${esc(GH.repo||'')}" autocapitalize="none" spellcheck="false"></div>
+    <div class="fld"><label for="g-b">Branch</label><input class="in" id="g-b" value="${esc(GH.branch||'main')}" autocapitalize="none" spellcheck="false"></div>
+    <div class="fld"><label for="g-t">Access token</label><input class="in" id="g-t" type="password" value="${esc(GH.token||'')}" placeholder="github_pat_… বা ghp_…" autocomplete="off"></div>
+    <label class="chk"><input type="checkbox" id="g-m" ${GH.remember?'checked':''}> এই ডিভাইসে মনে রাখুন</label>
+    <div class="status err" id="a-err" ${ghMsg?'':'hidden'}>${esc(ghMsg)}</div>
+    <button class="btn pri full" id="a-btn" type="submit" style="margin-top:14px">লগইন</button></form></div>`;
     return;
   }
+  const cur=inFb()?'fb':ui.page;
+  const body=!inFb()?PG[ui.page].html():!admin?fbForm():`<div class="qa" style="margin-top:14px">${FBP.map(p=>`<button class="btn sm ${ui.page===p[0]?'pri':''}" data-act="page" data-p="${p[0]}">${p[1]}</button>`).join('')}<span class="sp"></span><button class="btn sm" data-act="fb-logout">Firebase লগআউট</button></div>${PG[ui.page].html()}`;
   app.innerHTML=`<div class="top"><div class="pad in-bar"><b class="t">${esc(CFG.siteName||'')} · অ্যাডমিন</b><span class="dirty" id="dirty" ${anyDirty()?'':'hidden'}>সেভ হয়নি</span><span class="sp"></span><a class="btn sm" href="./" target="_blank" rel="noopener">সাইট দেখুন</a><button class="btn pri sm" data-act="save" ${anyDirty()?'':'disabled'}>সেভ করুন</button><button class="btn sm" data-act="logout">লগআউট</button></div></div>
-  <div class="body pad"><nav class="nav">${PAGES.map(p=>`<button class="${ui.page===p[0]?'on':''}" data-act="page" data-p="${p[0]}">${p[1]}</button>`).join('')}</nav><main><div class="status" id="st" hidden></div>${PG[ui.page].html()}</main></div>`;
-  if(PG[ui.page].after)PG[ui.page].after();
+  <div class="body pad"><nav class="nav">${PAGES.map(p=>`<button class="${cur===p[0]?'on':''}" data-act="page" data-p="${p[0]}">${p[1]}</button>`).join('')}</nav><main><div class="status" id="st" hidden></div>${body}</main></div>`;
+  if(PG[ui.page].after&&(!inFb()||admin))PG[ui.page].after();
   renderDrawer();
+}
+function fbForm(){
+  return `<div class="card" style="max-width:420px"><h2>Firebase লগইন</h2><p class="hint">স্টুডেন্ট, পেমেন্ট ও ফলাফল দেখতে Firebase-এর অ্যাডমিন ইমেইল আর পাসওয়ার্ড দিন।</p>
+  ${!CONFIGURED||!auth?'<div class="note">Firebase লোড হয়নি। firebase-config.js ফাইল আর ইন্টারনেট সংযোগ দেখুন।</div>':`<form id="ff"><div class="fld"><label for="a-em">ইমেইল</label><input class="in" id="a-em" type="email" autocomplete="username"></div>
+  <div class="fld"><label for="a-pw">পাসওয়ার্ড</label><input class="in" id="a-pw" type="password" autocomplete="current-password"></div>
+  <div class="status err" id="f-err" ${loginErr?'':'hidden'}>${esc(loginErr)}</div>
+  <button class="btn pri full" id="f-btn" type="submit">লগইন</button></form>`}</div>`;
 }
 function refreshTop(){const d=$('#dirty'),b=$('[data-act=save]');if(d)d.hidden=!anyDirty();if(b)b.disabled=!anyDirty()}
 function markDirty(k){dirty[k]=true;refreshTop()}
@@ -334,11 +348,10 @@ const subjectsOf=()=>[...new Set(QS.map(q=>q.subject).filter(Boolean))];
 
 const PG={
  dash:{html(){
-  const act=(students||[]).filter(s=>s.active!==false).length;
-  return `<div class="stats"><div class="stat"><b>${students?students.length:'…'}</b><span>স্টুডেন্ট</span></div><div class="stat"><b>${students?act:'…'}</b><span>চালু অ্যাকাউন্ট</span></div><div class="stat"><b>${QS.length}</b><span>প্রশ্ন</span></div><div class="stat"><b>${EX.length}</b><span>মডেল টেস্ট</span></div></div>
-  <div class="card"><h2>দ্রুত কাজ</h2><div class="qa"><button class="btn pri" data-act="new-stu">+ নতুন স্টুডেন্ট</button><button class="btn" data-act="bulk">একসাথে অনেক স্টুডেন্ট</button></div></div>
-  <div class="card"><h2>সাম্প্রতিক ফলাফল</h2><div id="recent">${results?(results.length?results.slice(0,8).map(r=>resRow(r)).join(''):'<p class="hint">এখনো কেউ পরীক্ষা দেয়নি</p>'):'লোড হচ্ছে…'}</div></div>`},
-  after(){if(!results)loadResults().then(()=>{if(ui.page==='dash')render()}).catch(e=>note('ফলাফল লোড হয়নি: '+(e.code||e.message),'err'))}},
+ const stat=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  return `<div class="stats">${stat(CR.length,'কোর্স')}${stat(EX.length,'মডেল টেস্ট')}${stat(QS.length,'প্রশ্ন')}${stat((CFG.notices||[]).length,'নোটিশ')}</div>
+  ${admin?`<div class="stats">${stat(students?students.length:'…','স্টুডেন্ট')}</div><div class="card"><h2>সাম্প্রতিক ফলাফল</h2>${results?(results.length?results.slice(0,8).map(r=>resRow(r)).join(''):'<p class="hint">এখনো কেউ পরীক্ষা দেয়নি</p>'):'লোড হচ্ছে…'}</div>`:`<div class="card"><h2>স্টুডেন্ট ও পেমেন্ট</h2><p class="hint">এগুলো দেখতে Firebase লগইন লাগবে।</p><button class="btn pri" data-act="page" data-p="students">খুলুন</button></div>`}`},
+  after(){if(admin&&!results)loadResults().then(()=>{if(ui.page==='dash')render()}).catch(e=>note('ফলাফল লোড হয়নি: '+(e.code||e.message),'err'))}},
  students:{html(){return `<div class="tb two"><input class="in" id="ss" placeholder="নাম বা আইডি দিয়ে খুঁজুন" value="${esc(ui.ss)}"><button class="btn pri" data-act="new-stu">+ নতুন</button><button class="btn" data-act="bulk">একসাথে অনেক</button></div><div class="qa" id="dtabs">${PG.students.tabs()}</div><div id="list">${PG.students.list()}</div>`},
   tabs(){const n=k=>(students||[]).filter(s=>(s.division||'none')===k).length;
     return [['','সব',(students||[]).length],...Object.entries(DIV).map(([k,l])=>[k,l,n(k)]),['none','বিভাগ নেই',n('none')]].map(([k,l,c])=>`<button class="btn sm ${ui.sdiv===k?'pri':''}" data-act="sdiv" data-v="${k}">${l} (${c})</button>`).join('')},
@@ -364,7 +377,7 @@ const PG={
  payments:{html(){return `<div class="qa" style="margin-top:14px">${[['pending','অপেক্ষমাণ'],['approved','অনুমোদিত'],['rejected','বাতিল']].map(([k,l])=>`<button class="btn sm ${ui.pst===k?'pri':''}" data-act="pst" data-v="${k}">${l}${payments?' ('+payments.filter(p=>p.status===k).length+')':''}</button>`).join('')}<button class="btn sm" data-act="pay-re">রিফ্রেশ</button></div><p class="hint">অনুমোদনের আগে আপনার বিকাশ/নগদ/রকেটের SMS-এর সাথে TrxID ও টাকার পরিমাণ মিলিয়ে নিন।</p><div id="list">${PG.payments.list()}</div>`},
   list(){if(!payments)return '<p class="hint">লোড হচ্ছে…</p>';const l=payments.filter(p=>p.status===ui.pst);return l.length?l.map(payRow).join(''):'<p class="hint">কিছু নেই</p>'},
   after(){if(!payments)loadPayments().then(()=>{if(ui.page==='payments')render()}).catch(e=>note('পেমেন্ট লোড হয়নি: '+(e.code||e.message)+' — নতুন firestore.rules পাবলিশ করেছেন কিনা দেখুন','err'))}},
- courses:{html(){return `<div class="tb two" style="grid-template-columns:1fr auto"><span class="hint" style="align-self:center">কোর্সে যে পরীক্ষা যোগ করবেন, পেইড কোর্স হলে সেটি শুধু ভর্তি হওয়া স্টুডেন্ট দিতে পারবে।</span><button class="btn pri" data-act="c-new">+ নতুন কোর্স</button></div><div id="list">${PG.courses.list()}</div>`},
+ courses:{html(){return `<div class="tb two" style="grid-template-columns:1fr auto"><span class="hint" style="align-self:center">পরীক্ষা শুধু কোর্সের ভেতরে ভর্তি হওয়া স্টুডেন্ট দিতে পারে। নতুন টেস্ট বানালে কোনো কোর্সে যোগ করুন, না হলে কেউ দেখবে না।</span><button class="btn pri" data-act="c-new">+ নতুন কোর্স</button></div><div id="list">${PG.courses.list()}</div>`},
   list(){return CR.length?CR.map((c,i)=>`<div class="pi ${c.published===false?'off':''}"><span class="pm"><b>${esc(c.title)}</b><small>${esc(c.category||'')} · ${+c.price>0?c.price+' ৳':'ফ্রি'} · ${(c.examIds||[]).length} পরীক্ষা · ${groupText(c.groups)}${c.published===false?' · লুকানো':''}</small></span><span class="acts"><button class="btn sm" data-act="c-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="c-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো কোর্স নেই। "নতুন কোর্স" চাপুন।</p>'}},
  notices:{html(){return `<div class="tb two" style="grid-template-columns:1fr auto"><span></span><button class="btn pri" data-act="n-new">+ নতুন নোটিশ</button></div><div id="list">${PG.notices.list()}</div>`},
   list(){const l=CFG.notices||[];return l.length?l.map((n,i)=>`<div class="pi"><span class="pm"><b>${n.pinned?'📌 ':''}${esc(n.title)}</b><small>${esc(n.date||'')}</small></span><span class="acts"><button class="btn sm" data-act="n-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="n-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো নোটিশ নেই</p>'}},
@@ -376,11 +389,7 @@ const PG={
   <div class="card"><h2>হোম পেজ ব্যানার</h2><p class="hint" style="margin:0">লগইন ছাড়া যে হোম পেজ দেখা যায়। ফাঁকা রাখলে ডিফল্ট লেখা থাকবে।</p>
   ${[['heroTitle','বড় শিরোনাম'],['heroSub','হলুদ লাইন'],['heroText','বিস্তারিত লেখা'],['heroImg1','ব্যানার ছবি ১ (ফাইলের নাম বা https লিংক)'],['heroImg2','ব্যানার ছবি ২'],['appLink','Android অ্যাপের লিংক (না থাকলে ফাঁকা)']].map(([k,l])=>`<div class="fld"><label>${l}</label><input class="in" data-cfg="${k}" value="${esc(CFG[k]||'')}"></div>`).join('')}</div>
   <div class="card"><h2>পেমেন্ট নম্বর (পার্সোনাল)</h2><p class="hint" style="margin:0">যে নম্বর ফাঁকা থাকবে সেই পদ্ধতি সাইটে দেখাবে না।</p><div class="g3">${Object.entries(METHODS).map(([k,l])=>`<div class="fld"><label>${l}</label><input class="in" data-pay="${k}" inputmode="tel" value="${esc((CFG.payment||{})[k]||'')}" placeholder="01XXXXXXXXX"></div>`).join('')}</div></div>
-  <div class="card"><h2>GitHub কানেকশন</h2><p class="hint" style="margin:0 0 6px">প্রশ্ন, টেস্ট, নোটিশ ও সেটিংস সেভ করতে লাগবে। টোকেন শুধু এই ব্রাউজারে থাকে।</p>
-  <div class="g3"><div class="fld"><label>Username</label><input class="in" id="g-o" value="${esc(GH.owner||'')}" autocapitalize="none"></div><div class="fld"><label>Repository</label><input class="in" id="g-r" value="${esc(GH.repo||'')}" autocapitalize="none"></div><div class="fld"><label>Branch</label><input class="in" id="g-b" value="${esc(GH.branch||'main')}" autocapitalize="none"></div></div>
-  <div class="fld"><label>Access token</label><input class="in" id="g-t" type="password" value="${esc(GH.token||'')}" placeholder="github_pat_…" autocomplete="off"></div>
-  <label class="chk"><input type="checkbox" id="g-m" ${GH.remember?'checked':''}> এই ডিভাইসে মনে রাখুন</label>
-  <div class="qa" style="margin-top:12px"><button class="btn pri" data-act="gh-connect">কানেক্ট করুন</button><button class="btn bad" data-act="gh-off">টোকেন মুছুন</button></div></div>`}}
+  <div class="card"><h2>GitHub</h2><p class="hint" style="margin:0">${esc(GH.owner)} / ${esc(GH.repo)} · ${esc(GH.branch)}। অন্য রিপোজিটরি বা টোকেন দিতে ওপরের "লগআউট" চাপুন।</p></div>`}}
 };
 function refreshList(){const l=$('#list');if(l)l.innerHTML=PG[ui.page].list()}
 
@@ -446,6 +455,7 @@ function drCourse(d){
   <div class="g2"><div class="fld"><label>ফি (০ = ফ্রি)</label><input class="in" id="c-price" type="number" min="0" value="${+c.price||0}"></div><div class="fld"><label>আগের দাম (ঐচ্ছিক)</label><input class="in" id="c-old" type="number" min="0" value="${esc(c.oldPrice||'')}"></div></div>
   <div class="fld"><label>ছবি <span class="hint">(ঐচ্ছিক: রিপোজিটরিতে আপলোড করা ফাইলের নাম বা https লিংক)</span></label><input class="in" id="c-img" value="${esc(c.image||'')}" autocapitalize="none"></div>
   <div class="fld"><label>ট্যাগ <span class="hint">(কমা দিয়ে: ২০ সেট মডেল টেস্ট, নেগেটিভ মার্কিং)</span></label><input class="in" id="c-tags" value="${esc((c.tags||[]).join(', '))}"></div>
+  <label class="chk"><input type="checkbox" id="c-soon" ${c.soon?'checked':''}> শিগগিরই আসছে (ভর্তি বন্ধ)</label>
   <label class="chk"><input type="checkbox" id="c-new" ${c.isNew?'checked':''}> "নতুন কোর্স" ব্যাজ দেখাও</label>
   <div class="fld"><label>বিস্তারিত</label><textarea class="in" id="c-desc" rows="5">${esc(c.desc||'')}</textarea></div>
   <div class="fld"><span class="lbl">কোন বিভাগের জন্য</span>${groupChecks(c.groups)}</div>
@@ -456,6 +466,7 @@ function drCourse(d){
 }
 async function fillLessons(d){
   const ta=$('#c-les');let items=[];
+  if(!admin){ta.placeholder='ক্লাস যোগ করতে আগে "স্টুডেন্ট ও পেমেন্ট" অংশে Firebase লগইন করুন';return}
   try{if(d.id){const s=await db.collection('lessons').doc(d.id).get();items=s.exists?(s.data().items||[]):[]}}
   catch(e){dst('ক্লাসের তালিকা লোড হয়নি। এখন সেভ করলে ক্লাস অপরিবর্তিত থাকবে।');return}
   if(ui.drawer!==d||!ta)return;
@@ -518,33 +529,46 @@ function drNt(d){
 const dst=(m,t)=>{const el=$('#d-st');if(el){el.className='status '+(t||'err');el.textContent=m;el.hidden=!m}else toast(m)};
 
 /* ---------- actions ---------- */
-async function doLogin(){
-  const em=$('#a-em').value.trim(),pw=$('#a-pw').value,eb=$('#a-err'),btn=$('#a-btn');
+async function ghLogin(){
+  if(loginBusy)return;
+  GH={owner:$('#g-o').value.trim(),repo:$('#g-r').value.trim(),branch:$('#g-b').value.trim()||'main',token:$('#g-t').value.trim(),remember:$('#g-m').checked};
+  if(!GH.owner||!GH.repo||!GH.token){ghMsg='Username, Repository ও টোকেন দিন';render();return}
+  const btn=$('#a-btn');btn.disabled=true;btn.textContent='অপেক্ষা করুন…';loginBusy=true;
+  await enter();loginBusy=false;
+}
+async function enter(){
+  try{await ghLoadAll();saveGh();ghMsg='';ui.view='app';ui.page='dash';document.title=(CFG.siteName||'')+' · অ্যাডমিন'}
+  catch(e){ghMsg=ghErr(e);ui.view='login'}
+  render();
+}
+async function doFbLogin(){
+  const em=$('#a-em').value.trim(),pw=$('#a-pw').value,eb=$('#f-err'),btn=$('#f-btn');
   if(!em||!pw){eb.textContent='ইমেইল ও পাসওয়ার্ড দিন';eb.hidden=false;return}
   eb.hidden=true;btn.disabled=true;btn.textContent='অপেক্ষা করুন…';loginErr='';
   try{await auth.signInWithEmailAndPassword(em,pw)}
-  catch(e){btn.disabled=false;btn.textContent='লগইন';eb.textContent=/network/.test(e.code||'')?'ইন্টারনেট সংযোগ দেখুন':/too-many/.test(e.code||'')?'অনেকবার ভুল হয়েছে। একটু পরে চেষ্টা করুন':'ইমেইল বা পাসওয়ার্ড ভুল';eb.hidden=false}
+  catch(e){btn.disabled=false;btn.textContent='লগইন';eb.textContent=/network/.test(e.code||'')?'ইন্টারনেট সংযোগ দেখুন':/too-many/.test(e.code||'')?'অনেকবার ভুল হয়েছে। একটু পরে চেষ্টা করুন':'ইমেইল বা পাসওয়ার্ড ভুল ('+(e.code||'')+')';eb.hidden=false}
 }
 async function onAuth(u){
-  if(!u){admin=null;students=null;results=null;payments=null;ui.view='login';render();return}
-  try{
-    await loadStudents();admin=u;ui.view='app';
-    await loadSite();
-    if(GH.token){try{await ghLoadAll()}catch(e){ui.page='settings';render();note('GitHub কানেক্ট হয়নি: '+ghErr(e),'err');return}}
-    render();
-  }catch(e){
-    loginErr=e&&e.code==='permission-denied'?'এটি অ্যাডমিন অ্যাকাউন্ট নয়':'লোড করা যায়নি: '+(e.code||e.message);
+  if(!u){admin=null;students=null;results=null;payments=null;if(ui.view==='app'){ui.drawer=null;render();renderDrawer()}return}
+  try{await loadStudents();admin=u;loginErr='';if(ui.view==='app')render()}
+  catch(e){
+    loginErr=e&&e.code==='permission-denied'?'Firestore Rules এই ইমেইলকে অ্যাডমিন হিসেবে চেনে না। Rules-এ ADMIN_EMAIL_HERE-এর জায়গায় "'+(u.email||'')+'" বসিয়ে Publish করুন।':'লোড করা যায়নি: '+(e.code||e.message);
     try{await auth.signOut()}catch(_){}
+    if(ui.view==='app'&&inFb())render();
   }
 }
 function stuById(id){return students.find(s=>s.uid===id)}
 async function onClick(e){
   const t=e.target.closest('[data-act]');if(!t)return;
-  const a=t.dataset.act,d=t.dataset;
+  const a=t.dataset.act;let d=t.dataset;
   if(a==='dclose'){if(t.classList.contains('dov')&&e.target!==t)return;closeDrawer();return}
   switch(a){
-  case 'page':ui.page=d.p;ui.qp=0;if(d.p==='payments')payments=null;if(d.p==='students'||d.p==='payments')loadStudents().then(()=>{if(ui.page==='students')render()});if(d.p==='results'||d.p==='dash')results=null;render();break;
-  case 'logout':auth.signOut();break;
+  case 'page':ui.page=d.p==='fb'?'students':d.p;d={p:ui.page};ui.qp=0;if(d.p==='payments')payments=null;if(admin&&(d.p==='students'||d.p==='payments'))loadStudents().then(()=>{if(ui.page==='students')render()});if(d.p==='results'||d.p==='dash')results=null;render();break;
+  case 'logout':
+    if(anyDirty()&&!confirm('সেভ না করা পরিবর্তন হারাবে। লগআউট করবেন?'))break;
+    GH.token='';try{localStorage.removeItem('exadm1');sessionStorage.removeItem('exadm1')}catch(er){}
+    dirty.cfg=dirty.q=dirty.e=dirty.c=false;ui.drawer=null;ui.view='login';ghMsg='';if(auth)auth.signOut();render();renderDrawer();break;
+  case 'fb-logout':auth.signOut();break;
   case 'save':saveAll();break;
   case 'new-stu':ui.created=null;ui.drawer={t:'new'};renderDrawer();break;
   case 'bulk':ui.drawer={t:'bulk'};renderDrawer();break;
@@ -642,21 +666,12 @@ async function onClick(e){
     }
     if(badLine){dst('লিংক https:// দিয়ে শুরু হতে হবে: '+badLine);break}
     const old=dr.i>=0?CR[dr.i]:null,id=old?old.id:'c'+Date.now().toString(36);
-    const obj={id,title,category:g('#c-cat'),price,oldPrice:+g('#c-old')||0,image:g('#c-img'),desc:g('#c-desc'),groups:pickedGroups(),examIds:[...document.querySelectorAll('.cex:checked')].map(x=>x.value),published:$('#c-pub').checked,isNew:$('#c-new').checked,tags:g('#c-tags').split(/[,،]/).map(x=>x.trim()).filter(Boolean),enrolled:(old&&old.enrolled)||0};
+    const obj=Object.assign({},old||{},{id,title,category:g('#c-cat'),price,oldPrice:+g('#c-old')||0,image:g('#c-img'),desc:g('#c-desc'),groups:pickedGroups(),examIds:[...document.querySelectorAll('.cex:checked')].map(x=>x.value),published:$('#c-pub').checked,isNew:$('#c-new').checked,tags:g('#c-tags').split(/[,،]/).map(x=>x.trim()).filter(Boolean),enrolled:(old&&old.enrolled)||0,soon:$('#c-soon').checked});
     t.disabled=true;
     try{if(dr.lessonsOk)await db.collection('lessons').doc(id).set({items,free:price===0})}
     catch(er){t.disabled=false;dst('ক্লাস সেভ হয়নি: '+(er.code||er.message));break}
     if(old)CR[dr.i]=obj;else CR.push(obj);
     markDirty('c');closeDrawer();refreshList();toast('সংরক্ষিত — ওপরের "সেভ করুন" চাপুন');break}
-  case 'gh-connect':{
-    GH={owner:$('#g-o').value.trim(),repo:$('#g-r').value.trim(),branch:$('#g-b').value.trim()||'main',token:$('#g-t').value.trim(),remember:$('#g-m').checked};
-    if(!GH.owner||!GH.repo||!GH.token){note('Username, Repository ও টোকেন দিন','err');break}
-    if(anyDirty()&&!confirm('GitHub থেকে ডেটা আনলে সেভ না করা পরিবর্তন হারাবে। চালিয়ে যাবেন?'))break;
-    t.disabled=true;note('কানেক্ট হচ্ছে…','info');
-    try{await ghLoadAll();saveGh();render();note('✓ কানেক্ট হয়েছে — '+QS.length+'টি প্রশ্ন, '+EX.length+'টি টেস্ট','ok')}
-    catch(er){note(ghErr(er),'err');t.disabled=false}
-    break}
-  case 'gh-off':GH.token='';try{localStorage.removeItem('exadm1');sessionStorage.removeItem('exadm1')}catch(er){}render();note('টোকেন মুছে গেছে','info');break;
   }
 }
 function onInput(e){
@@ -684,16 +699,13 @@ function onChange(e){
 document.addEventListener('click',onClick);
 document.addEventListener('input',onInput);
 document.addEventListener('change',onChange);
-document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();doLogin()}});
+document.addEventListener('submit',e=>{const id=e.target.id;if(id!=='lf'&&id!=='ff')return;e.preventDefault();if(id==='lf')ghLogin();else doFbLogin()});
 window.addEventListener('beforeunload',e=>{if(anyDirty()){e.preventDefault();e.returnValue=''}});
 
 /* ---------- boot ---------- */
 (function boot(){
-  if(!CONFIGURED){ui.view='login';render();return}
-  if(!window.firebase){ui.view='login';render();loginErr='Firebase লোড হয়নি। ইন্টারনেট সংযোগ দেখুন।';const eb=$('#a-err');if(eb){eb.textContent=loginErr;eb.hidden=false}return}
-  firebase.initializeApp(FBC);auth=firebase.auth();db=firebase.firestore();
-  ui.view='boot';render();
-  auth.onAuthStateChanged(onAuth);
+  if(CONFIGURED&&window.firebase){firebase.initializeApp(FBC);auth=firebase.auth();db=firebase.firestore();auth.onAuthStateChanged(onAuth)}
+  if(GH.owner&&GH.repo&&GH.token){ui.view='boot';render();enter()}else{ui.view='login';render()}
 })();
 })();
 </script>
