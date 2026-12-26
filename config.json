@@ -1,8 +1,8 @@
 {
-  "siteName": "এক্সাম দাও",
+  "siteName": "Exam Daow",
   "tagline": "বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি",
   "brandColor": "#1a56db",
-  "whatsapp": "",
+  "whatsapp": "01928187197",
   "dataVer": 2,
   "notices": [
     {
@@ -14,8 +14,8 @@
     }
   ],
   "payment": {
-    "bkash": "",
-    "nagad": "",
+    "bkash": "01906818233",
+    "nagad": "01928187197",
     "rocket": ""
   }
 }
