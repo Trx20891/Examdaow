@@ -7,7 +7,7 @@
   "duration": 60,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    1,
    2,
@@ -101,7 +101,7 @@
   "duration": 60,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    122,
    123,
@@ -195,7 +195,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    1,
    2,
@@ -237,7 +237,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    122,
    123,
@@ -279,7 +279,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    150,
    151,
@@ -321,7 +321,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    248,
    249,
@@ -363,7 +363,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    346,
    347,
@@ -405,7 +405,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    53,
    54,
@@ -447,7 +447,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    81,
    82,
@@ -489,7 +489,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    169,
    170,
@@ -531,7 +531,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    267,
    268,
@@ -573,7 +573,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    365,
    366,
@@ -615,7 +615,7 @@
   "duration": 15,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    457,
    458,
@@ -648,7 +648,7 @@
   "duration": 10,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    29,
    30,
@@ -686,7 +686,7 @@
   "duration": 10,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    92,
    93,
@@ -724,7 +724,7 @@
   "duration": 10,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    116,
    117,
@@ -762,7 +762,7 @@
   "duration": 10,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    200,
    201,
@@ -800,7 +800,7 @@
   "duration": 10,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    284,
    285,
@@ -838,7 +838,7 @@
   "duration": 10,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    308,
    309,
@@ -876,7 +876,7 @@
   "duration": 10,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    392,
    393,
@@ -914,7 +914,7 @@
   "duration": 10,
   "markPerQ": 1.25,
   "negativeMark": 0.25,
-  "attemptsLimit": 15,
+  "attemptsLimit": 0,
   "questionIds": [
    416,
    417,

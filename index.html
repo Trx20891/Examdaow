@@ -41,7 +41,7 @@ h1,h2,h3,h4{font-family:var(--f-d);margin:0;line-height:1.25}
 .hnav a{padding:8px 14px;border-radius:10px;font-weight:600;color:var(--mute);text-decoration:none}
 .hnav a.on{background:var(--soft);color:var(--brand)}
 .av{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-weight:700;text-decoration:none;flex:none}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 .bnav a,.bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:600;color:var(--mute);text-decoration:none;padding:4px 0}
 .bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bnav a.on{color:var(--brand)}
@@ -250,6 +250,55 @@ body[data-view=live] #toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .fab{display:flex;align-items:center;gap:8px}.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.fab img{width:28px;height:28px;object-fit:contain}
 .fab.round{width:56px;height:56px;padding:0;justify-content:center;overflow:hidden}.fab.round img{width:56px;height:56px;object-fit:cover}
 .foot a{margin:0 6px}
+/* motion */
+@keyframes rise{from{opacity:0;translate:0 18px}}
+@keyframes pop{0%{scale:1}45%{scale:1.035}100%{scale:1}}
+@keyframes drift{to{translate:-28px 22px;scale:1.25}}
+@keyframes sheen{to{background-position:200% 0}}
+@keyframes grow{from{width:0}}
+@keyframes pulse{50%{scale:1.1}}
+@keyframes hop{45%{translate:0 -5px}}
+@keyframes fall{to{translate:var(--dx) 105vh;rotate:720deg;opacity:.2}}
+.enter main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.enter main>:nth-child(2){animation-delay:.06s}.enter main>:nth-child(3){animation-delay:.12s}.enter main>:nth-child(4){animation-delay:.18s}.enter main>:nth-child(5){animation-delay:.24s}.enter main>:nth-child(n+6){animation-delay:.3s}
+.enter .xg>*,.enter .cg>*,.enter .sg>*,.enter .qa>*,.enter .tls>*{animation:rise .45s both}
+.enter .xg>:nth-child(2),.enter .cg>:nth-child(2),.enter .sg>:nth-child(2),.enter .qa>:nth-child(2),.enter .tls>:nth-child(2){animation-delay:.08s}
+.enter .xg>:nth-child(3),.enter .sg>:nth-child(3),.enter .qa>:nth-child(3),.enter .tls>:nth-child(3){animation-delay:.16s}
+.enter .xg>:nth-child(n+4),.enter .sg>:nth-child(n+4),.enter .qa>:nth-child(n+4),.enter .tls>:nth-child(n+4){animation-delay:.22s}
+.xc,.cc,.hr,.tl,.sg>*,.qa>a,.ncard,.cats button,.op,.tab,.chip{transition:transform .2s,box-shadow .2s,background-color .2s,border-color .2s}
+.xc:active,.cc:active,.hr:active,.tl:active,.sg>a:active,.qa>a:active,.ncard:active,.cats button:active,.op:active,.btn:active,.chip:active{transform:scale(.97)}
+.op.on{animation:pop .3s}
+.bnav a.on svg{animation:hop .45s}
+.prog i{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.timer.low{animation:pulse 1s infinite}
+.land,.dash{position:relative;overflow:hidden}
+.land>*,.dash>*{position:relative}
+.land::before,.land::after,.dash::before,.dash::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.09);animation:drift 7s ease-in-out infinite alternate}
+.land::before,.dash::before{right:-50px;top:-70px}.land::after,.dash::after{left:-70px;bottom:-110px;animation-delay:-3s}
+.btn.pri,.more{background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);background-size:200% 100%;background-position:-100% 0;animation:sheen 2.8s linear infinite}
+.more{background-color:#F59E0B}
+.conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:80;pointer-events:none;animation:fall 2.6s ease-in forwards}
+/* dashboard */
+.dash{margin-top:14px;border-radius:24px;padding:20px 18px;color:var(--brand-ink);background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 45%,#000))}
+.dtop{display:flex;align-items:center;gap:14px}.dtop>div:first-child{flex:1;min-width:0}
+.dtop small{display:block;opacity:.88;font-size:13.5px}.dtop h2{font-size:21px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ring{flex:none;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#FFD54A calc(var(--p)*1%),rgba(255,255,255,.22) 0)}
+.ring b{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 65%,#000);font:800 17px var(--f-d)}
+.dmeta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:13.5px}.dmeta span{background:rgba(255,255,255,.16);border-radius:999px;padding:2px 12px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.qa>a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);border-radius:16px;padding:12px 4px;box-shadow:0 4px 14px rgba(14,22,48,.06)}
+.qa i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff)}
+.qa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tls .tl{flex-direction:column;align-items:flex-start;gap:0}.tl span{font-size:13.5px;color:var(--mute)}
+.next{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:16px;background:linear-gradient(120deg,#FFF4D6,#FFE7B0);color:#4a3300;box-shadow:0 8px 22px rgba(200,150,44,.2)}
+.next>span{flex:1;min-width:0}.next small{display:block;font-weight:600}.next b{display:block;font:800 17px/1.35 var(--f-d)}
+.next em{flex:none;font-style:normal;font-weight:800;background:#1f1400;color:#fff;border-radius:999px;padding:7px 16px}
+.rules{margin:12px 0;padding:0;list-style:none}.rules li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}.rules li:last-child{border:0}
+.warn{background:#FDECE8;color:#8A2413;border-radius:12px;padding:10px 14px;font-weight:700;margin-top:10px}
+.agree{display:flex;gap:10px;align-items:center;font-weight:600;margin:12px 0}.agree input{width:22px;height:22px;flex:none;accent-color:var(--brand)}
+.rkc{display:flex;align-items:center;gap:12px;border:1.5px solid #F2C230;background:#FFFCF2;border-radius:16px;padding:12px 14px;margin:12px 0}.rkc>span{flex:1}.rkc b{display:block;font:800 20px var(--f-d)}.rkc small{color:var(--mute)}
+.foot .cr{margin-top:14px;font:800 13px var(--f-d);letter-spacing:.14em;color:var(--ink)}
+.foot .fl{margin:8px 0}.foot .fl a{display:inline-block;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -289,7 +338,7 @@ const ICON={
   eye:'<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
 };
 
-let CFG={},EXAMS=[],QS=null,QMAP=null,auth=null,db=null,user=null,myRes=[],sess=null,tmr=null;
+let liveId='',wake=null,CFG={},EXAMS=[],QS=null,QMAP=null,auth=null,db=null,user=null,myRes=[],sess=null,tmr=null;
 const rkCache={};
 const DIV={sci:'বিজ্ঞান',hum:'মানবিক',bus:'ব্যবসায় শিক্ষা'};
 const METHODS={bkash:'বিকাশ',nagad:'নগদ',rocket:'রকেট'};
@@ -488,12 +537,13 @@ function route(){
   if(sess&&!sess.done){
     if(v!=='exam'||a!==sess.examId){history.replaceState(null,'','#/exam/'+encodeURIComponent(sess.examId));if(v)toast('পরীক্ষা চলছে। জমা দিয়ে বের হোন')}
     if(!QMAP){ui.view='boot';render();ensureQs().then(route,()=>{ui.view='fatal';render()});return}
+    if(liveId!==sess.examId)return submitExam('left');
     ui.view='live';ui.side=false;render();startTimer();window.scrollTo(0,0);return;
   }
   ui.sheet=null;ui.side=false;
-  if(!user&&['hist','me','result','pay'].includes(v)){ui.next=location.hash;history.replaceState(null,'','#/login');return route()}
+  if(!user&&['hist','me','result','pay','rank'].includes(v)){ui.next=location.hash;history.replaceState(null,'','#/login');return route()}
   if(v==='login'||v==='register'){if(user){history.replaceState(null,'','#/');return route()}ui.view=v}
-  else if(v==='rank'){ui.view='rank';ui.rkExam=a||ui.rkExam||defRank();ui.rkN=50;render();if(user)loadRank(ui.rkExam);window.scrollTo(0,0);return}
+  else if(v==='rank'){if(!attempts(a)){history.replaceState(null,'','#/hist');return route()}ui.view='rank';ui.rkExam=a;ui.rkN=50;render();loadRank(a);window.scrollTo(0,0);return}
   else if(v==='courses'||v==='exams'||v==='hist'||v==='me')ui.view=v;
   else if(v==='course'||v==='pay'){
     const k=a.indexOf('/'),sub=k<0?'':a.slice(k+1);if(k>=0)a=a.slice(0,k);
@@ -502,31 +552,32 @@ function route(){
     if(v==='course'&&hasCourse(c))loadLessons(a);
   }
   else if(v==='result'){ui.view='result';ui.resId=a;ui.solF='all';if(!myRes.find(r=>r.id===a)){history.replaceState(null,'','#/');return route()}}
+  else if(v==='exam'){history.replaceState(null,'',user?'#/hist':'#/');return route()}
   else ui.view='home';
   render();window.scrollTo(0,0);
+  if(ui.view==='result'){const r=myRes.find(x=>x.id===a);if(r)loadRank(r.examId)}
   if(ui.view==='result'&&!QMAP)ensureQs().then(()=>{if(ui.view==='result')render()},()=>{});
 }
 window.addEventListener('hashchange',()=>{route();refreshBuys()});
-const defRank=()=>{const l=myRes[0],f=EXAMS.find(e=>!locked(e.id));return (l&&l.examId)||(f&&f.id)||''};
 
 /* ---------- views ---------- */
 const mark=()=>`<span class="mk">${CFG.logo?`<img src="${esc(CFG.logo)}" alt="">`:esc(initial(CFG.siteName))}</span>`;
-const navOn=()=>({home:'',result:'hist',course:'courses',pay:'courses',login:'me',register:'me'})[ui.view]??ui.view;
+const navOn=()=>({home:'',result:'hist',rank:'hist',course:'courses',pay:'courses',login:'me',register:'me'})[ui.view]??ui.view;
 const MENU='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 function head(){
-  const on=navOn(),L=[['','হোম'],['courses','কোর্স'],['exams','পরীক্ষা'],['rank','র‍্যাংক']];
+  const on=navOn(),L=[['','হোম'],['courses','কোর্স'],['exams','পরীক্ষা']].concat(user?[['hist','ফলাফল']]:[]);
   return `<header class="top"><div class="wrap bar"><a class="brand" href="#/">${mark()}<span class="nm"><span>${esc(CFG.siteName||'')}</span>${CFG.tagline?`<small>${esc(CFG.tagline)}</small>`:''}</span></a>
   <nav class="hnav">${L.map(l=>`<a href="#/${l[0]}" class="${on===l[0]?'on':''}">${l[1]}</a>`).join('')}</nav>
   <div class="hbtns">${user?`<a class="av" href="#/me" aria-label="প্রোফাইল">${esc(initial(user.name))}</a>`:'<a class="btn pri sm" href="#/login">লগইন</a>'}<button class="ib" data-act="side" aria-label="মেন্যু">${MENU}</button></div></div></header>`;
 }
 function bnav(){
-  const on=navOn(),L=[['','হোম',ICON.home],['courses','কোর্স','<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg>'],['exams','পরীক্ষা','<svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>'],['rank','র‍্যাংক',ICON.rank]];
+  const on=navOn(),L=[['','হোম',ICON.home],['courses','কোর্স','<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg>'],['exams','পরীক্ষা','<svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>']].concat(user?[['hist','ফলাফল',ICON.hist]]:[]);
   return `<nav class="bnav">${L.map(l=>`<a href="#/${l[0]}" class="${on===l[0]?'on':''}">${l[2]}${l[1]}</a>`).join('')}<button data-act="side">${MENU}মেন্যু</button></nav>`;
 }
 function renderSide(){
   const el=$('#side');
   if(!ui.side){el.innerHTML='';if(!ui.sheet)document.documentElement.classList.remove('lock');return}
-  const L=[['','হোম'],['courses','সব কোর্স'],['exams','সব পরীক্ষা'],['rank','র‍্যাংক']].concat(user?[['hist','আমার ফলাফল'],['me','আমার প্রোফাইল']]:[['login','লগইন'],['register','রেজিস্ট্রেশন']]);
+  const L=[['','হোম'],['courses','সব কোর্স'],['exams','সব পরীক্ষা']].concat(user?[['hist','আমার ফলাফল'],['me','আমার প্রোফাইল']]:[['login','লগইন'],['register','রেজিস্ট্রেশন']]);
   el.innerHTML=`<div class="side" data-act="sideclose"><nav aria-label="মেন্যু">${user?`<div class="me-h" style="margin:0 0 6px"><span class="big">${esc(initial(user.name))}</span><div><b>${esc(user.name)}</b><small>আইডি: ${esc(user.sid)}</small></div></div>`:`<b style="font:800 20px var(--f-d)">${esc(CFG.siteName||'')}</b>`}
   ${L.map(l=>`<a href="#/${l[0]}" data-act="sidego">${l[1]}<span>›</span></a>`).join('')}
   ${waLink()?`<a href="${waLink()}" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ<span>›</span></a>`:''}
@@ -536,7 +587,8 @@ function renderSide(){
 }
 const CHAT='<svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
 const links=()=>[['facebook','Facebook'],['youtube','YouTube'],['telegram','Telegram']].filter(([k])=>/^https:\/\//.test(CFG[k]||'')).map(([k,l])=>[CFG[k],l]).concat(CFG.phone?[['tel:'+toEn(CFG.phone).replace(/[^\d+]/g,''),'কল করুন: '+CFG.phone]]:[]);
-const shell=inner=>head()+`<main class="wrap">${inner}</main>`+(waLink()&&!CFG.hideWa&&!['login','register','pay'].includes(ui.view)?`<a class="fab ${CFG.waLabel?'':'round'}" href="${waLink()}" target="_blank" rel="noopener" aria-label="WhatsApp-এ জিজ্ঞাসা করুন">${imgOk(CFG.waIcon)?`<img src="${esc(CFG.waIcon)}" alt="">`:CHAT}${CFG.waLabel?`<span>${esc(CFG.waLabel)}</span>`:''}</a>`:'')+bnav();
+const foot=()=>{const wa=waLink(),L=[['','হোম'],['courses','কোর্স'],['exams','পরীক্ষা']];return `<footer class="foot wrap"><b>${esc(CFG.siteName||'')}</b><br>${esc(CFG.footerText||CFG.tagline||'')}<div class="fl">${L.map(l=>`<a href="#/${l[0]}">${l[1]}</a>`).join('')}${links().map(([u,l])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}${wa?`<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div><div class="cr">CREATED BY RAFID AHAMMED</div></footer>`};
+const shell=inner=>head()+`<main class="wrap">${inner}</main>`+foot()+(waLink()&&!CFG.hideWa&&!['login','register','pay'].includes(ui.view)?`<a class="fab ${CFG.waLabel?'':'round'}" href="${waLink()}" target="_blank" rel="noopener" aria-label="WhatsApp-এ জিজ্ঞাসা করুন">${imgOk(CFG.waIcon)?`<img src="${esc(CFG.waIcon)}" alt="">`:CHAT}${CFG.waLabel?`<span>${esc(CFG.waLabel)}</span>`:''}</a>`:'')+bnav();
 const needLogin=msg=>`<div class="box" style="text-align:center"><p style="margin:0 0 12px">${msg}</p><div class="row2"><a class="btn pri" href="#/register">রেজিস্ট্রেশন</a><a class="btn ghost" href="#/login">লগইন</a></div></div>`;
 const divPick=cur=>`<div class="seg">${Object.entries(DIV).map(([k,l])=>`<label><input type="radio" name="div" value="${k}" ${cur===k?'checked':''}><span>${l}</span></label>`).join('')}</div>`;
 const pwBox=(id,ac)=>`<div class="pw"><input class="in" id="${id}" name="${id}" type="password" autocomplete="${ac}"><button type="button" data-act="pw" data-for="${id}" aria-label="দেখান">${ICON.eye}</button></div>`;
@@ -605,8 +657,7 @@ function vLanding(){
   ${app?`<a class="app" href="${esc(app)}" target="_blank" rel="noopener"><span>Android অ্যাপ ডাউনলোড করুন</span><span>⬇</span></a>`:''}
   ${cats.length&&!CFG.hideCats?`<h2 class="mid">${esc(CFG.catHead||'কোর্স ক্যাটাগরি')}</h2><div class="cats">${cats.map(c=>`<button data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
   ${CRS.length?`<h2 class="mid">${esc(CFG.courseHead||'জনপ্রিয় কোর্সসমূহ')}</h2><div class="cg">${[...CRS].sort((a,b)=>(b.isNew?1:0)-(a.isNew?1:0)).slice(0,8).map(courseCard).join('')}</div><p style="text-align:center"><a class="btn ghost" href="#/courses">সব কোর্স দেখুন</a></p>`:''}
-  ${CFG.hideNotices?'':noticeList()}
-  <footer class="foot"><b>${esc(CFG.siteName||'')}</b><br>${esc(CFG.footerText||CFG.tagline||'')}${links().length?'<br>'+links().map(([u,l])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(''):''}${wa?`<br><a href="${wa}" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ করুন</a>`:''}</footer>`);
+  ${CFG.hideNotices?'':noticeList()}`);
 }
 function vHome(){
   if(!user)return vLanding();
@@ -615,11 +666,20 @@ function vHome(){
   const open=`${cl.length?`<div class="sec-h"><h2>এক্সাম ব্যাচ</h2>${more('courses','সব ব্যাচ')}</div><div class="cg">${cl.slice(0,4).map(courseCard).join('')}</div>`:''}`;
   const n=myRes.length,avg=n?Math.round(myRes.reduce((s,r)=>s+Math.max(0,r.score/(r.fullMark||1)*100),0)/n):0;
   const mine=CRS.filter(c=>enrolled(c.id)),pend=pays.filter(p=>p.status==='pending').length;
-  const tile=(to,c,l,v)=>`<a class="tl" href="#/${to}" style="--c:${c}"><span>${l}</span><b>${v}</b></a>`;
-  return shell(`<div class="me-h"><span class="big">${esc(initial(user.name))}</span><div><b>${esc(user.name)}</b><small>স্টুডেন্ট আইডি: ${esc(user.sid)}<button class="copy" data-act="copy" data-v="${esc(user.sid)}">কপি</button></small><small>${user.division?DIV[user.division]+' বিভাগ':''}</small></div></div>
+  const open_=EXAMS.filter(e=>!locked(e.id)),done=open_.filter(e=>attempts(e.id)).length,pct=open_.length?Math.round(done/open_.length*100):0,next=open_.find(e=>!attempts(e.id));
+  const best=n?Math.max(0,Math.round(Math.max(...myRes.map(r=>r.score/(r.fullMark||1)*100)))):0;
+  const hr=new Date().getHours(),greet=hr<5?'শুভ রাত্রি':hr<12?'শুভ সকাল':hr<17?'শুভ অপরাহ্ন':hr<20?'শুভ সন্ধ্যা':'শুভ রাত্রি';
+  const tile=(to,c,l,v)=>`<a class="tl" href="#/${to}" style="--c:${c}"><b>${v}</b><span>${l}</span></a>`;
+  const qa=(to,c,l,ic)=>`<a href="#/${to}" style="--c:${c}"><i>${ic}</i>${l}</a>`;
+  const book='<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg>',pen='<svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>';
+  return shell(`<section class="dash"><div class="dtop"><div><small>${greet} 👋</small><h2>${esc(user.name)}</h2><small>${open_.length?`${bn(done)}/${bn(open_.length)}টি মডেল টেস্ট সম্পন্ন`:'ব্যাচে ভর্তি হয়ে প্রস্তুতি শুরু করুন'}</small></div><div class="ring" style="--p:${pct}"><b>${bn(pct)}%</b></div></div>
+  <div class="dmeta"><span>আইডি: ${esc(user.sid)}<button class="copy" data-act="copy" data-v="${esc(user.sid)}">কপি</button></span>${user.division?`<span>${DIV[user.division]} বিভাগ</span>`:''}</div></section>
   ${user.division?'':'<div class="note">আপনার বিভাগ এখনো বাছাই করা হয়নি। <a href="#/me"><b>প্রোফাইলে গিয়ে বেছে নিন</b></a></div>'}
-  <div class="tls">${tile('courses','#1a56db','আমার কোর্স',bn(mine.length))}${tile('hist','#7c3aed','দেওয়া পরীক্ষা',bn(n))}${tile('hist','#0F8A5F','গড় নম্বর',bn(avg)+'%')}${tile('me','#d97706','যাচাই বাকি পেমেন্ট',bn(pend))}</div>
+  <div class="qa">${qa('exams','#1a56db','পরীক্ষা',pen)}${qa('courses','#7c3aed','কোর্স',book)}${qa('hist','#0F8A5F','ফলাফল',ICON.hist)}${qa('me','#d97706','প্রোফাইল',ICON.me)}</div>
+  ${next?`<button class="next" data-act="exam" data-id="${esc(next.id)}"><span><small>🎯 পরের পরীক্ষা</small><b>${esc(next.title)}</b><small>${bn(next.questionIds.length)} প্রশ্ন · ${bn(next.duration)} মিনিট</small></span><em>শুরু</em></button>`:''}
+  <div class="sec-h"><h2>আমার অগ্রগতি</h2></div><div class="tls">${tile('hist','#7c3aed','দেওয়া পরীক্ষা',bn(n))}${tile('hist','#0F8A5F','গড় নম্বর',bn(avg)+'%')}${tile('hist','#1a56db','সেরা নম্বর',bn(best)+'%')}${pend?tile('me','#d97706','যাচাই বাকি পেমেন্ট',bn(pend)):tile('courses','#d97706','আমার কোর্স',bn(mine.length))}</div>
   ${mine.length?`<div class="sec-h"><h2>আমার কোর্স</h2></div>`+mine.map(c=>{const t=(c.examIds||[]).filter(exam),d=t.filter(attempts).length,p=t.length?Math.round(d/t.length*100):0;return `<div class="box"><b class="xt">${esc(c.title)}</b>${t.length?`<div class="prog" style="margin-top:10px"><i style="width:${p}%"></i></div><small class="xm">${bn(d)}/${bn(t.length)} পরীক্ষা সম্পন্ন</small>`:''}<a class="btn pri full" style="margin-top:10px" href="#/course/${encodeURIComponent(c.id)}">পড়া চালিয়ে যান</a></div>`}).join(''):''}
+  ${n?`<div class="sec-h"><h2>সাম্প্রতিক ফলাফল</h2><a href="#/hist" style="color:var(--brand);font-weight:700;text-decoration:none">সব ›</a></div><div>${myRes.slice(0,3).map(r=>`<button class="hr" data-act="res" data-id="${esc(r.id)}"><span class="l"><b>${esc(r.examTitle)}</b><small>${fmtDate(r.ts)}</small><div class="prog" style="margin:6px 0 0"><i style="width:${Math.max(0,Math.min(100,r.score/(r.fullMark||1)*100))}%"></i></div></span><span class="s">${num(r.score)}<small>/ ${num(r.fullMark)}</small></span></button>`).join('')}</div>`:''}
   ${noticeList()}${open}`);
 }
 const ytId=u=>{const m=/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/))([\w-]{11})/.exec(u||'');return m?m[1]:''};
@@ -677,8 +737,8 @@ function vMe(){
   <button class="btn ghost full" data-act="logout" style="margin:14px 0">লগআউট</button>`);
 }
 function vRank(){
-  if(!user)return shell(`<div class="sec-h"><h2>র‍্যাংক</h2></div>`+needLogin('মেধা তালিকা দেখতে লগইন করুন'));
-  const sel=`<select class="in" id="rk-sel">${EXAMS.filter(e=>!locked(e.id)).map(e=>`<option value="${esc(e.id)}" ${e.id===ui.rkExam?'selected':''}>${attempts(e.id)?'✓ ':''}${esc(e.title)}</option>`).join('')}</select>`;
+  const ex=exam(ui.rkExam),last=myRes.find(r=>r.examId===ui.rkExam);
+  const sel=`${last?`<p style="margin:14px 0 0"><a href="#/result/${encodeURIComponent(last.id)}" style="color:var(--brand);font-weight:700;text-decoration:none">‹ উত্তরপত্র</a></p>`:''}<p class="xm" style="margin:6px 0 0"><b>${esc(ex?ex.title:'')}</b><br>প্রথম পরীক্ষার নম্বর অনুযায়ী মেধা তালিকা</p>`;
   const rows=rkCache[ui.rkExam]&&rkCache[ui.rkExam].rows;
   let body='';
   if(!rows)body='<div class="boot" style="padding:50px 0"><i class="sp"></i></div>';
@@ -696,14 +756,23 @@ function vRank(){
 async function loadRank(id,force){
   if(!id)return;
   const c=rkCache[id];
-  if(!force&&c&&c.rows&&c.rows!=='err'&&Date.now()-c.t<60000)return;
-  rkCache[id]={rows:null,t:0};if(ui.view==='rank'&&ui.rkExam===id)render();
+  if(!force&&c&&c.rows&&c.rows!=='err'&&Date.now()-c.t<60000)return rankDraw(id);
+  rkCache[id]={rows:null,t:0};rankDraw(id);
   try{
     const s=await db.collection('ranks').where('examId','==',id).get();
     const rows=s.docs.map(d=>d.data()).sort((a,b)=>b.score-a.score||a.timeSec-b.timeSec);
     rkCache[id]={rows,t:Date.now()};
   }catch(e){console.warn(e);rkCache[id]={rows:'err',t:0}}
+  rankDraw(id);
+}
+function rankDraw(id){
   if(ui.view==='rank'&&ui.rkExam===id)render();
+  const r=ui.view==='result'&&myRes.find(x=>x.id===ui.resId),el=$('#rkc');
+  if(r&&el&&r.examId===id)el.outerHTML=rankCard(r);
+}
+function rankCard(r){
+  const rows=rkCache[r.examId]&&rkCache[r.examId].rows,i=Array.isArray(rows)?rows.findIndex(x=>x.uid===user.uid):-1;
+  return `<div class="rkc" id="rkc"><span><small>আপনার র‍্যাংক</small><b>${i>=0?bn(i+1)+' / '+bn(rows.length):rows==='err'?'লোড হয়নি':rows?'—':'…'}</b><small>প্রথম পরীক্ষার নম্বর অনুযায়ী</small></span><button class="btn pri sm" data-act="rankof" data-id="${esc(r.examId)}">মেধা তালিকা</button></div>`;
 }
 const isBoiler=t=>/^রাবি A ইউনিট \(/.test(t||'');
 function solHtml(r){
@@ -723,7 +792,9 @@ function vResult(){
   const ex=exam(r.examId);
   return shell(`<div class="score"><h2>${esc(r.examTitle)}</h2><div class="big">${num(r.score)}<small> / ${num(r.fullMark)}</small></div><div>${fmtTime(r.timeSec)} · ${fmtDate(r.ts)}</div>${saveChip(r)}</div>
   <div class="stt"><div><b style="color:var(--ok)">${bn(r.correct)}</b><small>সঠিক</small></div><div><b style="color:var(--bad)">${bn(r.wrong)}</b><small>ভুল</small></div><div><b style="color:#b7791f">${bn(r.skipped)}</b><small>বাদ</small></div></div>
-  <div class="acts"><button class="btn pri" data-act="card" data-id="${esc(r.id)}">JPG কার্ড</button><button class="btn ghost" data-act="rankof" data-id="${esc(r.examId)}">র‍্যাংক</button>${ex?`<button class="btn ghost" data-act="exam" data-id="${esc(r.examId)}">আবার দিন</button>`:''}<a class="btn ghost" href="#/">সব পরীক্ষা</a></div>
+  ${r.left?'<div class="warn">পরীক্ষা চলাকালে বাইরে যাওয়ায় উত্তরপত্র অটোমেটিক জমা হয়েছে।</div>':''}
+  ${rankCard(r)}
+  <div class="acts"><button class="btn pri" data-act="card" data-id="${esc(r.id)}">JPG কার্ড</button>${ex?`<button class="btn ghost" data-act="exam" data-id="${esc(r.examId)}">আবার দিন</button>`:''}<a class="btn ghost" href="#/exams">সব পরীক্ষা</a></div>
   <div class="sec-h"><h2>সমাধান</h2></div>${solHtml(r)}`);
 }
 function qCard(q,i){
@@ -743,10 +814,20 @@ function render(){
    :v==='retry'?'<div class="boot">তথ্য লোড হয়নি। আপনি লগইন অবস্থাতেই আছেন।<br>ইন্টারনেট দেখে আবার চেষ্টা করুন।<br><br><button class="btn pri" onclick="location.reload()">আবার চেষ্টা</button><br><br><button class="btn ghost" data-act="logout">লগআউট</button></div>'
    :v==='fatal'?'<div class="boot">লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।<br><br><button class="btn pri" onclick="location.reload()">আবার চেষ্টা</button></div>'
    :({login:vLogin,register:vRegister,home:vHome,courses:vCourses,exams:vExams,course:vCourse,pay:vPay,hist:vHist,me:vMe,rank:vRank,result:vResult,live:vLive}[v]||vHome)();
+  const key=v+location.hash;
+  if(key!==render.key){render.key=key;app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');clearTimeout(render.t);render.t=setTimeout(()=>app.classList.remove('enter'),1100);if(v==='result')celebrate()}
   renderSide();renderModal();
   if(v==='live')tick();
 }
 
+function celebrate(){
+  const r=myRes.find(x=>x.id===ui.resId),el=$('.score .big');
+  if(!r||!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const full=`<small> / ${num(r.fullMark)}</small>`,t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/900);el.innerHTML=num(r.score*(1-Math.pow(1-k,3)))+full;if(k<1&&el.isConnected)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+  if(r.score/(r.fullMark||1)>=.6)for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${PAL[i%PAL.length]};animation-delay:${Math.random()*.6}s;--dx:${Math.random()*80-40}px`;document.body.appendChild(c);setTimeout(()=>c.remove(),3500)}
+}
 /* ---------- modals ---------- */
 function renderModal(){
   const s=ui.sheet,m=$('#modal');
@@ -758,8 +839,14 @@ function renderModal(){
     h=`<h3>${esc(e.title)}</h3><div class="mnote" style="text-align:left;margin:0">${esc(subL(e.subject||''))}</div>
     <div class="tiles"><div><b>${bn(n)}</b><small>প্রশ্ন</small></div><div><b>${bn(e.duration)}</b><small>মিনিট</small></div><div><b>${num(n*e.markPerQ)}</b><small>পূর্ণমান</small></div><div><b>−${num(e.negativeMark)}</b><small>ভুলে</small></div></div>
     ${lim?`<p class="mnote" style="margin:-6px 0 10px">প্রচেষ্টা ${bn(used)}/${bn(lim)}</p>`:''}
-    ${!user?needLogin('পরীক্ষা দিতে অ্যাকাউন্ট লাগবে'):locked(e.id)?`<p class="mnote" style="margin:0 0 8px">পরীক্ষাটি দিতে ব্যাচে ভর্তি হতে হবে</p>${coursesOf(e.id).map(c=>`<a class="btn pri full" style="margin-bottom:8px" href="#/course/${encodeURIComponent(c.id)}">${esc(c.title)} · ${taka(c.price)}</a>`).join('')}`:`<button class="btn pri full" data-act="start" ${ui.busy||(lim&&used>=lim)?'disabled':''} style="min-height:50px;font-size:17px">${ui.busy?'অপেক্ষা করুন…':lim&&used>=lim?'সীমা শেষ':'শুরু করুন'}</button>`}
-    <div class="row2" ${user?'':'hidden'}><button class="btn ghost" data-act="rankof" data-id="${esc(e.id)}">র‍্যাংক</button><button class="btn ghost" data-act="res" data-id="${last?esc(last.id):''}" ${last?'':'disabled'}>উত্তরপত্র</button></div>`;
+    ${!user?needLogin('পরীক্ষা দিতে অ্যাকাউন্ট লাগবে'):locked(e.id)?`<p class="mnote" style="margin:0 0 8px">পরীক্ষাটি দিতে ব্যাচে ভর্তি হতে হবে</p>${coursesOf(e.id).map(c=>`<a class="btn pri full" style="margin-bottom:8px" href="#/course/${encodeURIComponent(c.id)}">${esc(c.title)} · ${taka(c.price)}</a>`).join('')}`:`<button class="btn pri full" data-act="rules" ${lim&&used>=lim?'disabled':''} style="min-height:50px;font-size:17px">${lim&&used>=lim?'সীমা শেষ':'পরীক্ষা দিন'}</button>`}
+    ${last?`<button class="btn ghost full" style="margin-top:10px" data-act="res" data-id="${esc(last.id)}">আগের উত্তরপত্র</button>`:''}`;
+  }else if(s.t==='rules'){
+    const e=exam(s.id);
+    h=`<h3>⚠️ পরীক্ষার নিয়মকানুন</h3><div class="mnote" style="text-align:left;margin:0">${esc(e.title)}</div>
+    <ul class="rules"><li><span>⏱️</span><span>সময় <b>${bn(e.duration)} মিনিট</b>। সময় শেষ হলে নিজে থেকে জমা হবে।</span></li><li><span>✅</span><span>প্রতিটি সঠিক উত্তরে <b>+${num(e.markPerQ)}</b>, ভুল উত্তরে <b>−${num(e.negativeMark)}</b>।</span></li><li><span>📵</span><span>অন্য অ্যাপে গেলে, কল ধরলে, স্ক্রিন বন্ধ করলে বা পেজ থেকে বের হলে পরীক্ষা <b>সাথে সাথে জমা</b> হয়ে যাবে।</span></li><li><span>🔕</span><span>শুরুর আগে Do Not Disturb চালু করুন এবং ইন্টারনেট দেখে নিন।</span></li><li><span>🏆</span><span>র‍্যাংকে শুধু <b>প্রথমবারের নম্বর</b> গণনা হয়। পরে যতবার ইচ্ছা অনুশীলন করতে পারবেন।</span></li><li><span>🤝</span><span>বই, নোট বা অন্যের সাহায্য ছাড়া সৎভাবে পরীক্ষা দিন।</span></li></ul>
+    <label class="agree"><input type="checkbox" id="agree" ${ui.busy?'checked':''}>আমি নিয়মগুলো পড়েছি ও মেনে নিচ্ছি</label>
+    <div class="row2"><button class="btn ghost" data-act="close">ফিরে যান</button><button class="btn pri" data-act="start" id="go" disabled>${ui.busy?'অপেক্ষা করুন…':'শুরু করুন'}</button></div>`;
   }else if(s.t==='notice'){
     const n=(CFG.notices||[])[s.i];if(!n){ui.sheet=null;return renderModal()}
     h=`<h3>${esc(n.title)}</h3><p class="mnote" style="text-align:left;margin:0 0 10px">${esc(n.date||'')}</p><p class="pre" style="margin:0 0 16px">${esc(n.body||'')}</p><button class="btn ghost full" data-act="close">বন্ধ করুন</button>`;
@@ -784,13 +871,15 @@ async function startExam(id){
   ui.busy=true;renderModal();
   try{await ensureQs()}catch(e){ui.busy=false;renderModal();toast(qsErr(e));return}
   ui.busy=false;
+  if(document.hidden||!ui.sheet||ui.sheet.id!==id){renderModal();return}
   const qids=ex.questionIds.filter(i=>QMAP.has(i));
   if(!qids.length){renderModal();toast('এই পরীক্ষায় প্রশ্ন নেই');return}
   const now=Date.now();
   sess={examId:id,qids,startTs:now,endTs:now+ex.duration*60000,ans:{},leaves:0,hid:0,done:false};
-  saveSess();ui.sheet=null;
+  saveSess();ui.sheet=null;liveId=id;keepAwake();
   location.hash='#/exam/'+encodeURIComponent(id);
 }
+async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function startTimer(){clearInterval(tmr);tmr=setInterval(tick,500);tick()}
 function tick(){
   if(!sess||sess.done)return;
@@ -807,20 +896,21 @@ function pick(qid,oi){
 }
 function submitExam(auto){
   if(!sess||sess.done)return;
-  sess.done=true;clearInterval(tmr);
+  sess.done=true;clearInterval(tmr);liveId='';try{wake&&wake.release()}catch(e){}wake=null;
   const ex=exam(sess.examId),qs=sess.qids.map(i=>QMAP.get(i)).filter(Boolean);
   let c=0,w=0,s=0;const answers={};
   qs.forEach(q=>{const a=sess.ans[q.id];if(a===undefined)s++;else{answers[q.id]=a;if(a===q.correct)c++;else w++}});
   const now=Date.now();
   const res={id:db.collection('results').doc().id,uid:user.uid,name:user.name,sid:user.sid,examId:ex.id,examTitle:ex.title,
     score:r2(c*ex.markPerQ-w*ex.negativeMark),fullMark:r2(qs.length*ex.markPerQ),correct:c,wrong:w,skipped:s,total:qs.length,
-    timeSec:Math.max(1,Math.min(ex.duration*60,Math.round((now-sess.startTs)/1000))),leaves:sess.leaves||0,answers,qids:qs.map(q=>q.id),ts:now};
+    timeSec:Math.max(1,Math.min(ex.duration*60,Math.round((now-sess.startTs)/1000))),leaves:sess.leaves||0,left:auto==='left',answers,qids:qs.map(q=>q.id),ts:now};
   myRes.unshift(res);
   const p=lsGet('xp_'+user.uid,[]);p.push(res);lsSet('xp_'+user.uid,p);
   lsDel('xs_'+user.uid);sess=null;ui.sheet=null;
   delete rkCache[ex.id];
   ui.saveSt[res.id]='saving';
-  if(auto)toast('সময় শেষ — উত্তর জমা হয়েছে');
+  if(auto===true)toast('সময় শেষ — উত্তর জমা হয়েছে');
+  if(auto==='left')toast('বাইরে যাওয়ায় পরীক্ষা জমা হয়েছে');
   const h='#/result/'+encodeURIComponent(res.id);
   if(location.hash===h)route();else location.hash=h;
   persistResult(res);
@@ -836,15 +926,13 @@ async function persistResult(res){
       else throw e}
     await updateRank(res);
     lsSet('xp_'+user.uid,lsGet('xp_'+user.uid,[]).filter(r=>r.id!==res.id));
-    ui.saveSt[res.id]='ok';
+    ui.saveSt[res.id]='ok';loadRank(res.examId,true);
   }catch(e){console.warn(e);ui.saveSt[res.id]='fail'}
   chip();
 }
 async function updateRank(res){
   const ref=db.collection('ranks').doc(res.examId+'__'+res.uid),s=await ref.get();
-  const o=s.exists?s.data():null;
-  if(!o||res.score>o.score||(res.score===o.score&&res.timeSec<o.timeSec))
-    await ref.set({uid:res.uid,name:res.name,examId:res.examId,score:res.score,fullMark:res.fullMark,timeSec:res.timeSec,ts:res.ts});
+  if(!s.exists)await ref.set({uid:res.uid,name:res.name,examId:res.examId,score:res.score,fullMark:res.fullMark,timeSec:res.timeSec,ts:res.ts});
 }
 function chip(){
   const r=myRes.find(x=>x.id===ui.resId);
@@ -896,6 +984,7 @@ document.addEventListener('click',e=>{
     case 'copy':(navigator.clipboard?navigator.clipboard.writeText(d.v):Promise.reject()).then(()=>toast('কপি হয়েছে'),()=>toast(d.v));break;
     case 'exam':ui.sheet={t:'exam',id:d.id};ui.busy=false;renderModal();break;
     case 'notice':ui.sheet={t:'notice',i:+d.i};renderModal();break;
+    case 'rules':ui.sheet={t:'rules',id:ui.sheet.id};renderModal();break;
     case 'start':startExam(ui.sheet&&ui.sheet.id);break;
     case 'rankof':ui.sheet=null;location.hash='#/rank/'+encodeURIComponent(d.id);if(ui.view==='rank')route();break;
     case 'res':if(d.id){ui.sheet=null;location.hash='#/result/'+encodeURIComponent(d.id)}break;
@@ -917,13 +1006,14 @@ document.addEventListener('submit',e=>{
   e.preventDefault();
   if(id==='lf')doLogin();else if(id==='rf')doRegister();else if(id==='pf')submitPay(ui.crsId);else saveProfile();
 });
-document.addEventListener('change',e=>{if(e.target.id==='rk-sel')location.hash='#/rank/'+encodeURIComponent(e.target.value)});
+document.addEventListener('change',e=>{if(e.target.id==='agree')$('#go').disabled=!e.target.checked||ui.busy});
+/* পরীক্ষা থেকে বের হলেই জমা */
+const leaveExam=()=>{if(sess&&!sess.done&&QMAP&&user){sess.leaves=(sess.leaves||0)+1;submitExam('left')}};
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&(!sess||sess.done)){buysAt=0;refreshBuys()}
-  if(!sess||sess.done)return;
-  if(document.hidden)sess.hid=Date.now();
-  else if(sess.hid){sess.leaves=(sess.leaves||0)+1;sess.hid=0;saveSess();toast('পরীক্ষার পেজ ছেড়েছেন — '+bn(sess.leaves)+' বার');tick()}
+  if(document.hidden)return leaveExam();
+  if(!sess||sess.done){buysAt=0;refreshBuys()}
 });
+window.addEventListener('pagehide',leaveExam);
 window.addEventListener('beforeunload',e=>{if(sess&&!sess.done){e.preventDefault();e.returnValue=''}});
 boot();
 })();
