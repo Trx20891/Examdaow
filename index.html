@@ -125,7 +125,7 @@ label.lb{display:block;font-weight:600;margin:14px 0 5px}
 .q{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;scroll-margin-top:76px}
 .qh{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
 .qn{flex:none;min-width:30px;height:30px;border-radius:9px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:14px;padding:0 4px}
-.qt{flex:1;font-weight:600;font-size:16.5px;line-height:1.5;padding-top:2px}
+.qt{flex:1;white-space:pre-line;font-weight:600;font-size:16.5px;line-height:1.5;padding-top:2px}
 .qsrc{color:var(--mute);font-size:12.5px;margin-top:2px;font-weight:400}
 .ops{display:flex;flex-direction:column;gap:8px}
 .op{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;min-height:48px}
@@ -300,7 +300,20 @@ const ui={view:'boot',side:false,next:'',crsId:'',playing:0,uni:'',grp:'',subj:'
 /* ---------- helpers ---------- */
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},2800)}
 async function jget(url){const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-async function ensureQs(){if(QMAP)return;const q=await jget('questions.json?v='+(CFG.dataVer||0));QS=q;QMAP=new Map(q.map(x=>[x.id,x]))}
+let qsP=null;
+function ensureQs(){
+  if(QMAP)return Promise.resolve();
+  if(!qsP)qsP=(async()=>{
+    let err;
+    for(let i=0;i<3;i++){
+      try{const q=await jget('questions.json?v='+(CFG.dataVer||0)+(i?'&r='+Date.now():''));QS=q;QMAP=new Map(q.map(x=>[x.id,x]));return}
+      catch(e){err=e;await new Promise(r=>setTimeout(r,800*(i+1)))}
+    }
+    throw err;
+  })().finally(()=>{qsP=null});
+  return qsP;
+}
+const qsErr=e=>e&&e.name==='SyntaxError'?'প্রশ্ন ফাইলে ভুল আছে। অ্যাডমিনকে জানান।':/HTTP/.test(e&&e.message)?'প্রশ্ন ফাইল পাওয়া যায়নি ('+e.message+')':'প্রশ্ন নামানো যায়নি। ইন্টারনেট দেখে আবার চাপুন।';
 const inGrp=(x,g)=>!x.groups||!x.groups.length||!g||x.groups.includes(g);
 const myGrp=()=>user?user.division:ui.grp;
 const course=id=>CRS.find(c=>c.id===id);
@@ -702,7 +715,7 @@ function solHtml(r){
   +(items.length?items.map(({q,i,ua})=>{
     const st=ua===undefined?'<span class="stat sk">বাদ</span>':ua===q.correct?'<span class="stat ok">সঠিক</span>':'<span class="stat no">ভুল</span>';
     const src=[q.year,q.topic].filter(Boolean).join(' · ');
-    return `<div class="q"><div class="qh"><span class="qn">${bn(i+1)}</span><div class="qt">${esc(q.question)}<div class="qsrc">${esc(src)}</div></div>${st}</div><div class="ops">${q.options.map((o,oi)=>`<div class="op ${oi===q.correct?'ok':oi===ua?'no':''}"><i>${'ABCD'[oi]}</i><span>${esc(o)}</span></div>`).join('')}</div>${q.explanation&&!isBoiler(q.explanation)?`<div class="ex">${esc(q.explanation)}</div>`:''}</div>`}).join(''):'<div class="empty">কিছু নেই</div>');
+    return `<div class="q"><div class="qh"><span class="qn">${bn(i+1)}</span><div class="qt">${qText(q.question)}<div class="qsrc">${esc(src)}</div></div>${st}</div><div class="ops">${q.options.map((o,oi)=>`<div class="op ${oi===q.correct?'ok':oi===ua?'no':''}"><i>${'ABCD'[oi]}</i><span>${esc(o)}</span></div>`).join('')}</div>${q.explanation&&!isBoiler(q.explanation)?`<div class="ex">${esc(q.explanation)}</div>`:''}</div>`}).join(''):'<div class="empty">কিছু নেই</div>');
 }
 function saveChip(r){const s=ui.saveSt[r.id];return s==='saving'?'<span class="sv" id="sv">সেভ হচ্ছে…</span>':s==='ok'?'<span class="sv" id="sv">সেভ হয়েছে ✓</span>':s==='fail'?'<span class="sv" id="sv">সেভ হয়নি · <a href="#" data-act="retry" data-id="'+esc(r.id)+'" style="color:inherit;font-weight:700">আবার</a></span>':''}
 function vResult(){
@@ -716,7 +729,7 @@ function vResult(){
 function qCard(q,i){
   const a=sess.ans[q.id];
   const src=[q.year,q.topic].filter(Boolean).join(' · ');
-  return `<div class="q" id="q-${q.id}"><div class="qh"><span class="qn">${bn(i+1)}</span><div class="qt">${esc(q.question)}</div></div><div class="ops">${q.options.map((o,oi)=>`<button class="op ${a===oi?'on':''}" data-act="pick" data-q="${q.id}" data-o="${oi}"><i>${'ABCD'[oi]}</i><span>${esc(o)}</span></button>`).join('')}</div></div>`;
+  return `<div class="q" id="q-${q.id}"><div class="qh"><span class="qn">${bn(i+1)}</span><div class="qt">${qText(q.question)}</div></div><div class="ops">${q.options.map((o,oi)=>`<button class="op ${a===oi?'on':''}" data-act="pick" data-q="${q.id}" data-o="${oi}"><i>${'ABCD'[oi]}</i><span>${esc(o)}</span></button>`).join('')}</div></div>`;
 }
 function vLive(){
   const ex=exam(sess.examId),qs=sess.qids.map(i=>QMAP.get(i)).filter(Boolean);
@@ -762,13 +775,14 @@ function renderModal(){
 }
 
 /* ---------- exam ---------- */
+const qText=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<u>$1</u>');
 const saveSess=()=>{if(sess&&user)lsSet('xs_'+user.uid,sess)};
 async function startExam(id){
   const ex=exam(id);if(!ex||ui.busy||!user||locked(id))return;
   const lim=+ex.attemptsLimit||0;
   if(lim&&attempts(id)>=lim){toast('প্রচেষ্টার সীমা শেষ');return}
   ui.busy=true;renderModal();
-  try{await ensureQs()}catch(e){ui.busy=false;renderModal();toast('ইন্টারনেট সংযোগ দেখুন');return}
+  try{await ensureQs()}catch(e){ui.busy=false;renderModal();toast(qsErr(e));return}
   ui.busy=false;
   const qids=ex.questionIds.filter(i=>QMAP.has(i));
   if(!qids.length){renderModal();toast('এই পরীক্ষায় প্রশ্ন নেই');return}
