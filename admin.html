@@ -138,7 +138,6 @@ function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTim
 function note(msg,type){const el=$('#st');if(el){el.className='status '+(type||'info');el.textContent=msg;el.hidden=!msg}else toast(msg)}
 
 let auth=null,db=null,admin=null,loginErr='';
-const DIV={sci:'বিজ্ঞান',hum:'মানবিক',bus:'ব্যবসায় শিক্ষা'};
 const METHODS={bkash:'বিকাশ',nagad:'নগদ',rocket:'রকেট'};
 let CFG={notices:[]},QS=[],EX=[],CR=[],payments=null;
 const dirty={cfg:false,q:false,e:false,c:false},SHA={};
@@ -148,7 +147,7 @@ let GH=Object.assign({owner:'',repo:'',branch:'main',token:'',remember:true},(()
   const h=location.hostname,p=location.pathname.split('/').filter(Boolean);
   if(/\.github\.io$/.test(h)){const o=h.split('.')[0];const rp=p[0]&&!/\.html?$/.test(p[0])?p[0]:o+'.github.io';return{owner:o,repo:rp}}
   return{}})());
-const ui={page:'dash',drawer:null,qp:0,sq:'',ss:'',rsq:'',rex:'',qsub:'',sdiv:'',rdiv:'',pst:'pending',view:'boot',created:null,busy:false};
+const ui={page:'dash',drawer:null,qp:0,sq:'',ss:'',rsq:'',rex:'',qsub:'',pst:'pending',view:'boot',created:null,busy:false};
 const anyDirty=()=>dirty.cfg||dirty.q||dirty.e||dirty.c;
 const PAGES=[['dash','ড্যাশবোর্ড'],['courses','কোর্স'],['exams','মডেল টেস্ট'],['questions','প্রশ্ন'],['notices','নোটিশ'],['settings','সেটিংস'],['fb','🔐 স্টুডেন্ট ও পেমেন্ট']];
 const FBP=[['students','স্টুডেন্ট'],['payments','পেমেন্ট'],['results','ফলাফল']];
@@ -255,8 +254,7 @@ async function loadStudents(){
   students=s.docs.map(d=>Object.assign({uid:d.id},d.data())).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
 }
 function validSid(s){return /^[a-z0-9._-]{3,30}$/.test(s)}
-const divCode=t=>{t=String(t||'').trim().toLowerCase();return DIV[t]?t:/বিজ্ঞান|sci/.test(t)?'sci':/মানবিক|hum|arts/.test(t)?'hum':/ব্যবসা|bus|comm/.test(t)?'bus':''};
-async function createStudent(name,sidRaw,pass,division){
+async function createStudent(name,sidRaw,pass){
   const sid=normId(sidRaw);name=name.trim();
   if(!name)throw new Error('নাম দিন');
   if(!validSid(sid))throw new Error('আইডি ৩–৩০ অক্ষর হবে (ইংরেজি অক্ষর, সংখ্যা, . _ - চলবে)');
@@ -272,7 +270,7 @@ async function createStudent(name,sidRaw,pass,division){
     else if(e.code==='auth/operation-not-allowed')throw new Error('Firebase-এ Email/Password লগইন চালু করা হয়নি।');
     else if(e.code==='auth/too-many-requests')throw new Error('অনেক বেশি অনুরোধ। কিছুক্ষণ পরে চেষ্টা করুন।');
     else throw e}
-  const rec={name,sid,division:division||'',active:true,createdAt:Date.now()};
+  const rec={name,sid,division:'hum',active:true,createdAt:Date.now()};
   const b=db.batch();b.set(db.collection('students').doc(uid),rec);b.set(db.collection('creds').doc(uid),{sid,pass});await b.commit();
   const s=Object.assign({uid},rec);students=[s,...(students||[])];return s;
 }
@@ -344,9 +342,7 @@ function payRow(p){
   ${dup?'<span class="chip w">একই TrxID আরও আছে</span>':''}${low?'<span class="chip w">কোর্সের দামের চেয়ে কম</span>':''}${c?'':'<span class="chip w">কোর্সটি তালিকায় নেই</span>'}
   <div class="qa" style="margin-top:8px">${p.status==='pending'?`<button class="btn pri sm" data-act="pay-ok" data-id="${esc(p.id)}">অনুমোদন</button><button class="btn bad sm" data-act="pay-no" data-id="${esc(p.id)}">বাতিল</button>`:`<span class="chip ${p.status==='approved'?'':'w'}">${p.status==='approved'?'অনুমোদিত':'বাতিল'}</span>`}</div></div>`;
 }
-const groupChecks=(cur)=>`<div class="qa">${Object.entries(DIV).map(([k,l])=>`<label class="chk"><input type="checkbox" class="grp" value="${k}" ${(cur||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div><div class="hint">কোনোটি না বাছলে সব বিভাগ দেখবে</div>`;
-const pickedGroups=()=>[...document.querySelectorAll('.grp:checked')].map(x=>x.value);
-const groupText=g=>g&&g.length?g.map(x=>DIV[x]).join(', '):'সব বিভাগ';
+const pickedGroups=()=>[];
 
 /* ---------- views ---------- */
 function render(){
@@ -390,16 +386,15 @@ const PG={
   ${admin?`<div class="stats">${stat(students?students.length:'…','স্টুডেন্ট')}</div><div class="card"><h2>সাম্প্রতিক ফলাফল</h2>${results?(results.length?results.slice(0,8).map(r=>resRow(r)).join(''):'<p class="hint">এখনো কেউ পরীক্ষা দেয়নি</p>'):'লোড হচ্ছে…'}</div>`:`<div class="card"><h2>স্টুডেন্ট ও পেমেন্ট</h2><p class="hint">এগুলো দেখতে Firebase লগইন লাগবে।</p><button class="btn pri" data-act="page" data-p="students">খুলুন</button></div>`}`},
   after(){if(admin&&!results)loadResults().then(()=>{if(ui.page==='dash')render()}).catch(e=>note('ফলাফল লোড হয়নি: '+(e.code||e.message),'err'))}},
  students:{html(){return `<div class="tb two"><input class="in" id="ss" placeholder="নাম বা আইডি দিয়ে খুঁজুন" value="${esc(ui.ss)}"><button class="btn pri" data-act="new-stu">+ নতুন</button><button class="btn" data-act="bulk">একসাথে অনেক</button></div><div class="qa" id="dtabs">${PG.students.tabs()}</div><div id="list">${PG.students.list()}</div>`},
-  tabs(){const n=k=>(students||[]).filter(s=>(s.division||'none')===k).length;
-    return [['','সব',(students||[]).length],...Object.entries(DIV).map(([k,l])=>[k,l,n(k)]),['none','বিভাগ নেই',n('none')]].map(([k,l,c])=>`<button class="btn sm ${ui.sdiv===k?'pri':''}" data-act="sdiv" data-v="${k}">${l} (${c})</button>`).join('')},
+  tabs(){return ''},
   list(){
     if(!students)return '<p class="hint">লোড হচ্ছে…</p>';
-    const q=ui.ss.trim().toLowerCase(),l=students.filter(s=>(!ui.sdiv||(s.division||'none')===ui.sdiv)&&(!q||(s.name||'').toLowerCase().includes(q)||(s.sid||'').includes(q)||(s.hscRoll||'').includes(q)));
-    return (l.length?l.map(s=>`<button class="pi ${s.active===false?'off':''}" data-act="stu" data-id="${esc(s.uid)}"><span class="av">${esc([...(s.name||'?')][0])}</span><span class="pm"><b>${esc(s.name)}</b><small class="code">${esc(s.sid)}</small><small> · ${DIV[s.division]||'বিভাগ নেই'}${s.hscRoll?' · রোল '+esc(s.hscRoll):''}</small></span>${s.active===false?'<span class="chip w">বন্ধ</span>':''}</button>`).join(''):'<p class="hint">কোনো স্টুডেন্ট নেই</p>')+`<p class="hint" style="text-align:center">মোট ${students.length} জন</p>`}},
- results:{html(){return `<div class="tb"><input class="in" id="rs" placeholder="নাম বা আইডি" value="${esc(ui.rsq)}"><select class="in" id="rx"><option value="">সব পরীক্ষা</option>${EX.map(e=>`<option value="${esc(e.id)}" ${ui.rex===e.id?'selected':''}>${esc(e.title)}</option>`).join('')}</select><select class="in" id="rdiv"><option value="">সব বিভাগ</option>${Object.entries(DIV).map(([k,l])=>`<option value="${k}" ${ui.rdiv===k?'selected':''}>${l}</option>`).join('')}</select></div><div class="card" id="list">${PG.results.list()}</div>`},
+    const q=ui.ss.trim().toLowerCase(),l=students.filter(s=>(!q||(s.name||'').toLowerCase().includes(q)||(s.sid||'').includes(q)||(s.hscRoll||'').includes(q)));
+    return (l.length?l.map(s=>`<button class="pi ${s.active===false?'off':''}" data-act="stu" data-id="${esc(s.uid)}"><span class="av">${esc([...(s.name||'?')][0])}</span><span class="pm"><b>${esc(s.name)}</b><small class="code">${esc(s.sid)}</small><small>${s.hscRoll?' · রোল '+esc(s.hscRoll):''}</small></span>${s.active===false?'<span class="chip w">বন্ধ</span>':''}</button>`).join(''):'<p class="hint">কোনো স্টুডেন্ট নেই</p>')+`<p class="hint" style="text-align:center">মোট ${students.length} জন</p>`}},
+ results:{html(){return `<div class="tb"><input class="in" id="rs" placeholder="নাম বা আইডি" value="${esc(ui.rsq)}"><select class="in" id="rx"><option value="">সব পরীক্ষা</option>${EX.map(e=>`<option value="${esc(e.id)}" ${ui.rex===e.id?'selected':''}>${esc(e.title)}</option>`).join('')}</select></div><div class="card" id="list">${PG.results.list()}</div>`},
   list(){
     if(!results)return 'লোড হচ্ছে…';
-    const q=ui.rsq.trim().toLowerCase(),l=results.filter(r=>(!ui.rex||r.examId===ui.rex)&&(!ui.rdiv||((students||[]).find(s=>s.uid===r.uid)||{}).division===ui.rdiv)&&(!q||(r.name||'').toLowerCase().includes(q)||(r.sid||'').includes(q)));
+    const q=ui.rsq.trim().toLowerCase(),l=results.filter(r=>(!ui.rex||r.examId===ui.rex)&&(!q||(r.name||'').toLowerCase().includes(q)||(r.sid||'').includes(q)));
     return (l.length?l.map(r=>resRow(r,true)).join(''):'<p class="hint">কিছু নেই</p>')+(resMore?'<div class="pg"><button class="btn" data-act="res-more">আরও দেখান</button></div>':'')},
   after(){if(!results)loadResults().then(()=>{if(ui.page==='results')refreshList()}).catch(e=>note('লোড হয়নি: '+(e.code||e.message),'err'))}},
  questions:{html(){const subs=subjectsOf();return `<div class="tb"><input class="in" id="qs" placeholder="প্রশ্ন, টপিক বা ID খুঁজুন" value="${esc(ui.sq)}"><select class="in" id="qsub"><option value="">সব বিষয়</option>${subs.map(s=>`<option ${ui.qsub===s?'selected':''}>${esc(s)}</option>`).join('')}</select><button class="btn pri" data-act="q-new">+ নতুন প্রশ্ন</button></div><div id="list">${PG.questions.list()}</div>`},
@@ -410,12 +405,12 @@ const PG={
     return (l.length?l.map(x=>`<div class="pi"><span class="pm"><b class="qtx">${esc(x.question)}</b><small><span class="chip">${esc(x.subject)}</span>${esc(x.topic||'')} · ${esc(x.year||'')} · #${x.id} · উত্তর ${'ABCD'[x.correct]}</small></span><span class="acts"><button class="btn sm" data-act="q-edit" data-id="${x.id}">এডিট</button><button class="btn bad sm" data-act="q-del" data-id="${x.id}">মুছুন</button></span></div>`).join(''):'<p class="hint">কিছু নেই</p>')
       +`<div class="pg"><button class="btn sm" data-act="q-prev" ${ui.qp?'':'disabled'}>← আগে</button><span>${ui.qp+1} / ${pages} (${all.length}টি)</span><button class="btn sm" data-act="q-next" ${ui.qp<pages-1?'':'disabled'}>পরে →</button></div>`}},
  exams:{html(){return `<div class="tb two" style="grid-template-columns:1fr auto"><span class="hint" style="align-self:center">ওপরের টেস্ট আগে দেখায়। তীর দিয়ে ক্রম বদলান।</span><button class="btn pri" data-act="e-new">+ নতুন টেস্ট</button></div><div id="list">${PG.exams.list()}</div>`},
-  list(){return EX.length?EX.map((e,i)=>`<div class="pi"><span class="pm"><b>${esc(e.title)}</b><small><span class="chip">${esc(e.subject||'')}</span>${e.questionIds.length} প্রশ্ন · ${e.duration} মি. · +${e.markPerQ}/−${e.negativeMark}${+e.attemptsLimit?' · সীমা '+e.attemptsLimit:''} · ${esc(e.uni||'')} · ${groupText(e.groups)}</small></span><span class="acts"><button class="btn sm" data-act="e-up" data-i="${i}" ${i?'':'disabled'} aria-label="উপরে">↑</button><button class="btn sm" data-act="e-down" data-i="${i}" ${i<EX.length-1?'':'disabled'} aria-label="নিচে">↓</button><button class="btn sm" data-act="e-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="e-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো টেস্ট নেই</p>'}},
+  list(){return EX.length?EX.map((e,i)=>`<div class="pi"><span class="pm"><b>${esc(e.title)}</b><small><span class="chip">${esc(e.subject||'')}</span>${e.questionIds.length} প্রশ্ন · ${e.duration} মি. · +${e.markPerQ}/−${e.negativeMark}${+e.attemptsLimit?' · সীমা '+e.attemptsLimit:''} · ${esc(e.uni||'')}</small></span><span class="acts"><button class="btn sm" data-act="e-up" data-i="${i}" ${i?'':'disabled'} aria-label="উপরে">↑</button><button class="btn sm" data-act="e-down" data-i="${i}" ${i<EX.length-1?'':'disabled'} aria-label="নিচে">↓</button><button class="btn sm" data-act="e-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="e-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো টেস্ট নেই</p>'}},
  payments:{html(){return `<div class="qa" style="margin-top:14px">${[['pending','অপেক্ষমাণ'],['approved','অনুমোদিত'],['rejected','বাতিল']].map(([k,l])=>`<button class="btn sm ${ui.pst===k?'pri':''}" data-act="pst" data-v="${k}">${l}${payments?' ('+payments.filter(p=>p.status===k).length+')':''}</button>`).join('')}<button class="btn sm" data-act="pay-re">রিফ্রেশ</button></div><p class="hint">অনুমোদনের আগে আপনার বিকাশ/নগদ/রকেটের SMS-এর সাথে TrxID ও টাকার পরিমাণ মিলিয়ে নিন।</p><div id="list">${PG.payments.list()}</div>`},
   list(){if(!payments)return '<p class="hint">লোড হচ্ছে…</p>';const l=payments.filter(p=>p.status===ui.pst);return l.length?l.map(payRow).join(''):'<p class="hint">কিছু নেই</p>'},
   after(){if(!payments)loadPayments().then(()=>{if(ui.page==='payments')render()}).catch(e=>note('পেমেন্ট লোড হয়নি: '+(e.code||e.message)+' — নতুন firestore.rules পাবলিশ করেছেন কিনা দেখুন','err'))}},
  courses:{html(){return `<div class="tb two" style="grid-template-columns:1fr auto"><span class="hint" style="align-self:center">পরীক্ষা শুধু কোর্সের ভেতরে ভর্তি হওয়া স্টুডেন্ট দিতে পারে। নতুন টেস্ট বানালে কোনো কোর্সে যোগ করুন, না হলে কেউ দেখবে না।</span><button class="btn pri" data-act="c-new">+ নতুন কোর্স</button></div><div id="list">${PG.courses.list()}</div>`},
-  list(){return CR.length?CR.map((c,i)=>`<div class="pi ${c.published===false?'off':''}"><span class="pm"><b>${esc(c.title)}</b><small>${esc(c.category||'')} · ${+c.price>0?c.price+' ৳':'ফ্রি'} · ${(c.examIds||[]).length} পরীক্ষা · ${groupText(c.groups)}${c.published===false?' · লুকানো':''}</small></span><span class="acts"><button class="btn sm" data-act="c-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="c-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো কোর্স নেই। "নতুন কোর্স" চাপুন।</p>'}},
+  list(){return CR.length?CR.map((c,i)=>`<div class="pi ${c.published===false?'off':''}"><span class="pm"><b>${esc(c.title)}</b><small>${esc(c.category||'')} · ${+c.price>0?c.price+' ৳':'ফ্রি'} · ${(c.examIds||[]).length} পরীক্ষা${c.published===false?' · লুকানো':''}</small></span><span class="acts"><button class="btn sm" data-act="c-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="c-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো কোর্স নেই। "নতুন কোর্স" চাপুন।</p>'}},
  notices:{html(){return `<div class="tb two" style="grid-template-columns:1fr auto"><span></span><button class="btn pri" data-act="n-new">+ নতুন নোটিশ</button></div><div id="list">${PG.notices.list()}</div>`},
   list(){const l=CFG.notices||[];return l.length?l.map((n,i)=>`<div class="pi"><span class="pm"><b>${n.pinned?'📌 ':''}${esc(n.title)}</b><small>${esc(n.date||'')}</small></span><span class="acts"><button class="btn sm" data-act="n-edit" data-i="${i}">এডিট</button><button class="btn bad sm" data-act="n-del" data-i="${i}">মুছুন</button></span></div>`).join(''):'<p class="hint">কোনো নোটিশ নেই</p>'}},
  settings:{html(){return `<div class="card"><h2>সাইট</h2>
@@ -462,7 +457,7 @@ function drStu(d){
   const s=students.find(x=>x.uid===d.id);if(!s){ui.drawer=null;return ''}
   return dwr(s.name,`<div class="status" id="d-st" hidden></div>
   <div class="sec"><h3>নাম</h3><div class="addrow"><input class="in" id="d-name" value="${esc(s.name)}"><button class="btn pri" data-act="stu-name">সেভ</button></div></div>
-  <div class="sec"><h3>বিভাগ ও HSC তথ্য</h3><select class="in" id="d-div"><option value="">বিভাগ নেই</option>${Object.entries(DIV).map(([k,l])=>`<option value="${k}" ${s.division===k?'selected':''}>${l}</option>`).join('')}</select>
+  <div class="sec"><h3>HSC তথ্য</h3>
    <div class="kv"><span>HSC রোল</span><b class="code">${esc(s.hscRoll||'—')}</b></div><div class="kv"><span>রেজি. নম্বর</span><b class="code">${esc(s.hscReg||'—')}</b></div>${s.self?'<div class="hint">নিজে রেজিস্ট্রেশন করেছে</div>':''}</div>
   <div class="sec"><h3>কোর্সে ভর্তি</h3><div id="d-enr">লোড হচ্ছে…</div><div class="addrow"><select class="in" id="d-course">${CR.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}</select><button class="btn" data-act="enr-add">ভর্তি করুন</button></div></div>
   <div class="sec"><h3>লগইন তথ্য</h3>
@@ -507,7 +502,6 @@ function drCourse(d){
   <label class="chk"><input type="checkbox" id="c-soon" ${c.soon?'checked':''}> শিগগিরই আসছে (ভর্তি বন্ধ)</label>
   <label class="chk"><input type="checkbox" id="c-new" ${c.isNew?'checked':''}> "নতুন কোর্স" ব্যাজ দেখাও</label>
   <div class="fld"><label>বিস্তারিত</label><textarea class="in" id="c-desc" rows="5">${esc(c.desc||'')}</textarea></div>
-  <div class="fld"><span class="lbl">কোন বিভাগের জন্য</span>${groupChecks(c.groups)}</div>
   <div class="fld"><label>ক্লাস <span class="hint">প্রতি লাইনে: শিরোনাম | ভিডিও বা ফাইলের https লিংক</span></label><textarea class="in" id="c-les" rows="5" disabled placeholder="লোড হচ্ছে…"></textarea></div>
   <div class="fld"><span class="lbl">এই কোর্সের পরীক্ষা</span>${EX.map(e=>`<label class="chk" style="margin:6px 0"><input type="checkbox" class="cex" value="${esc(e.id)}" ${(c.examIds||[]).includes(e.id)?'checked':''}> ${esc(e.title)}</label>`).join('')}</div>
   <label class="chk"><input type="checkbox" id="c-pub" ${c.published===false?'':'checked'}> সাইটে দেখাও</label>`,
@@ -526,12 +520,11 @@ function drNew(){
   return dwr('নতুন স্টুডেন্ট',`<div class="status err" id="d-st" hidden></div>
   <div class="fld"><label>নাম</label><input class="in" id="n-name" autocomplete="off"></div>
   <div class="fld"><label>আইডি / মোবাইল নম্বর</label><input class="in" id="n-sid" autocomplete="off" autocapitalize="none" inputmode="text"></div>
-  <div class="fld"><label>বিভাগ</label><select class="in" id="n-div">${Object.entries(DIV).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
   <div class="fld"><label>পাসওয়ার্ড</label><div class="addrow" style="margin:0"><input class="in" id="n-pw" value="${genPass()}" autocomplete="off"><button class="btn" data-act="gen-n">অটো</button></div></div>`,
   `<button class="btn" data-act="dclose">বাতিল</button><button class="btn pri" data-act="new-ok" id="n-ok">তৈরি করুন</button>`);
 }
 function drBulk(){
-  return dwr('একসাথে অনেক স্টুডেন্ট',`<p class="hint">প্রতি লাইনে একজন: <b>নাম, আইডি, পাসওয়ার্ড, বিভাগ</b> (পাসওয়ার্ড না দিলে অটো হবে; বিভাগ: বিজ্ঞান / মানবিক / ব্যবসায়)</p>
+  return dwr('একসাথে অনেক স্টুডেন্ট',`<p class="hint">প্রতি লাইনে একজন: <b>নাম, আইডি, পাসওয়ার্ড</b> (পাসওয়ার্ড না দিলে অটো হবে)</p>
   <textarea class="in" id="b-txt" rows="9" placeholder="রাফিদ আহমেদ, 01712345678, abc123&#10;করিম, 01812345678"></textarea>
   <div class="status" id="d-st" hidden></div><div id="b-out"></div>`,
   `<button class="btn" data-act="dclose">বন্ধ</button><button class="btn pri" data-act="bulk-ok" id="b-ok">তৈরি করুন</button>`);
@@ -559,7 +552,6 @@ function drEx(d){
   <div class="g2"><div class="fld"><label>বিষয়</label><input class="in" id="e-subj" list="dl-es" value="${esc(e.subject||'')}"><datalist id="dl-es">${subs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
   <div class="fld"><label>সময় (মিনিট)</label><input class="in" id="e-dur" type="number" min="1" value="${e.duration}"></div></div>
   <div class="fld"><label>ইউনিভার্সিটি / ইউনিট</label><input class="in" id="e-uni" value="${esc(e.uni||'')}" placeholder="রাবি, চবি, ঢাবি, গুচ্ছ…"></div>
-  <div class="fld"><span class="lbl">কোন বিভাগের জন্য</span>${groupChecks(e.groups)}</div>
   <div class="g3"><div class="fld"><label>সঠিকে (+)</label><input class="in" id="e-pos" type="number" step="0.05" min="0" value="${e.markPerQ}"></div><div class="fld"><label>ভুলে (−)</label><input class="in" id="e-neg" type="number" step="0.05" min="0" value="${e.negativeMark}"></div><div class="fld"><label>সর্বোচ্চ বার <span class="hint">(০ = যতবার খুশি)</span></label><input class="in" id="e-lim" type="number" min="0" value="${+e.attemptsLimit||0}"></div></div>
   <div class="fld"><label>প্রশ্নের ID <span class="hint">কমা দিয়ে লিখুন। রেঞ্জও চলবে: 1-28, 40</span></label><textarea class="in" id="e-ids" rows="3">${e.questionIds.join(', ')}</textarea><div class="hint" id="e-info"></div></div>
   <div class="sec"><h3>প্রশ্নব্যাংক থেকে র‍্যান্ডম যোগ করুন</h3><div class="g3"><select class="in" id="r-sub"><option value="">সব বিষয়</option>${subjectsOf().map(s=>`<option>${esc(s)}</option>`).join('')}</select><select class="in" id="r-yr"><option value="">সব সাল</option>${years.map(s=>`<option>${esc(s)}</option>`).join('')}</select><input class="in" id="r-n" type="number" min="1" value="20"></div><button class="btn full" data-act="e-rand" style="margin-top:8px">যোগ করুন</button></div>`,
@@ -638,7 +630,7 @@ async function onClick(e){
   case 'stu-del':{const s=stuById(ui.drawer.id);if(!confirm(s.name+' এর অ্যাকাউন্ট ও সব ফলাফল মুছে যাবে। নিশ্চিত?'))break;t.disabled=true;try{const g=await deleteStudent(s);closeDrawer();refreshList();toast(g?'অ্যাকাউন্ট মুছে গেছে':'মুছেছে (Firebase Authentication-এ ইউজার রয়ে গেছে)')}catch(er){dst('মোছা যায়নি: '+(er.code||er.message));t.disabled=false}break}
   case 'new-ok':{
     t.disabled=true;
-    try{const c=await createStudent($('#n-name').value,$('#n-sid').value,$('#n-pw').value.trim(),$('#n-div').value);ui.created={sid:c.sid,pass:$('#n-pw').value.trim()};renderDrawer();if(ui.page==='students')refreshList()}
+    try{const c=await createStudent($('#n-name').value,$('#n-sid').value,$('#n-pw').value.trim());ui.created={sid:c.sid,pass:$('#n-pw').value.trim()};renderDrawer();if(ui.page==='students')refreshList()}
     catch(er){dst(er.message||String(er.code));t.disabled=false}
     break}
   case 'bulk-ok':{
@@ -646,7 +638,7 @@ async function onClick(e){
     t.disabled=true;const ok=[],bad=[];
     for(let i=0;i<rows.length;i++){
       const p=rows[i].split(/[,\t]/).map(x=>x.trim());dst((i+1)+' / '+rows.length+' তৈরি হচ্ছে…','info');
-      try{const pw=p[2]||genPass();const s=await createStudent(p[0]||'',p[1]||'',pw,divCode(p[3]));ok.push([s.name,s.sid,pw])}catch(er){bad.push([rows[i],er.message||er.code])}
+      try{const pw=p[2]||genPass();const s=await createStudent(p[0]||'',p[1]||'',pw);ok.push([s.name,s.sid,pw])}catch(er){bad.push([rows[i],er.message||er.code])}
     }
     dst(ok.length+' জন তৈরি হয়েছে'+(bad.length?', '+bad.length+' জন হয়নি':''),bad.length?'err':'ok');
     const csv=ok.map(r=>r.join(', ')).join('\n');
@@ -695,7 +687,6 @@ async function onClick(e){
     const obj=Object.assign({},old||{},{id:old?old.id:'n-'+Date.now(),title:ti,body:$('#nt-b').value.trim(),pinned:$('#nt-p').checked,date:old?old.date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})});
     if(old)CFG.notices[ui.drawer.i]=obj;else CFG.notices.unshift(obj);
     markDirty('cfg');closeDrawer();refreshList();break}
-  case 'sdiv':ui.sdiv=d.v;render();break;
   case 'pst':ui.pst=d.v;render();break;
   case 'pay-re':payments=null;render();break;
   case 'pay-ok':case 'pay-no':{
@@ -747,8 +738,6 @@ function onChange(e){
     ghUpload(f,key).then(path=>{inp.value=path;inp.dispatchEvent(new Event('input',{bubbles:true}));toast('আপলোড হয়েছে')}).catch(er=>toast('আপলোড হয়নি: '+ghErr(er))).finally(()=>{t.disabled=false;t.value=''});return}
   if(t.dataset.flag){CFG[t.dataset.flag]=t.checked;markDirty('cfg');return}
   if(t.id==='rx'){ui.rex=t.value;refreshList()}
-  else if(t.id==='rdiv'){ui.rdiv=t.value;refreshList()}
-  else if(t.id==='d-div'){const s=stuById(ui.drawer.id),v=t.value;db.collection('students').doc(s.uid).update({division:v}).then(()=>{s.division=v;dst('বিভাগ সেভ হয়েছে','ok');if(ui.page==='students'){refreshList();const x=$('#dtabs');if(x)x.innerHTML=PG.students.tabs()}}).catch(er=>dst('হয়নি: '+(er.code||er.message)))}
   else if(t.id==='qsub'){ui.qsub=t.value;ui.qp=0;refreshList()}
   else if(t.id==='d-active'){
     const s=stuById(ui.drawer.id),on=t.checked;
